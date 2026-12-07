@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FitPulse" />
+  <title>FitPulse — Saúde & Nutrição</title>
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FitPulse%22%2C%22short_name%22%3A%22FitPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23ff6b5b%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2768%27%20font-size%3D%2755%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3E%F0%9F%92%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #20242e;
+      --border: #2a2f3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --coral: #ff6b5b;
+      --coral-dark: #e05243;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 86px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .brand span {
+      color: var(--coral);
+    }
+
+    .date-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    /* Mascot & Main Progress */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .mascot-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .mascot-box svg {
+      width: 96px;
+      height: 96px;
+    }
+
+    .pose-tag {
+      font-size: 0.68rem;
+      color: var(--coral);
+      font-weight: 600;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    .hero-info h2 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .hero-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .main-bar-wrap {
+      background: var(--bg);
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .main-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--coral), #ff9478);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .main-bar-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    /* Reminders Strip */
+    .reminders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .reminder-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+    }
+
+    .reminder-pill.due {
+      border-color: var(--coral);
+      background: rgba(255, 107, 91, 0.08);
+    }
+
+    .reminder-pill strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .reminder-pill small {
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .btn-mini {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:active {
+      transform: scale(0.96);
+    }
+
+    /* Nutrient Bars */
+    .nutrient-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nutrient-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      transition: border-color 0.3s;
+    }
+
+    .nutrient-item.alert-excess {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.08);
+      animation: pulseBorder 1.8s infinite;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { border-color: var(--red); }
+      50% { border-color: rgba(239, 68, 68, 0.35); }
+    }
+
+    .nutrient-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .nutrient-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nutrient-values {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .nutrient-values strong {
+      color: var(--text);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    .nutrient-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .badge-warn {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.25);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .badge-ok {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.2);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* Gemini Code Box */
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .code-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      width: 100%;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--coral);
+    }
+
+    .btn-primary {
+      background: var(--coral);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:active {
+      background: var(--coral-dark);
+    }
+
+    /* Quick Add Chips */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chip-btn span {
+      color: var(--coral);
+      font-size: 0.75rem;
+    }
+
+    /* Manual Form */
+    .manual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(24, 27, 34, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 0;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .nav-btn.active {
+      color: var(--coral);
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* History & Charts */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 130px;
+      padding-top: 18px;
+      gap: 8px;
+    }
+
+    .chart-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .chart-bar {
+      width: 100%;
+      max-width: 32px;
+      background: var(--coral);
+      border-radius: 8px 8px 4px 4px;
+      min-height: 6px;
+      transition: height 0.4s;
+    }
+
+    .chart-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .log-entry {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .log-meta {
+      color: var(--muted);
+      font-size: 0.74rem;
+      margin-top: 2px;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--card-2);
+      border: 1px solid var(--coral);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Salvo!</div>
+
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <h1>Fit<span>Pulse</span></h1>
+      </div>
+      <div class="date-badge" id="todayLabel">Hoje</div>
+    </header>
+
+    <!-- VIEW 1: HOJE -->
+    <section id="view-home" class="view active">
+      <!-- Mascot + General Bar -->
+      <div class="card">
+        <div class="hero-grid">
+          <div class="mascot-box" onclick="cyclePose()" title="Toque para trocar a pose">
+            <div id="mascotSvg"></div>
+            <div class="pose-tag" id="poseName">Duplo Bíceps</div>
+          </div>
+          <div class="hero-info">
+            <h2 id="greetingTitle">Meta Diária</h2>
+            <p class="hero-sub" id="goalSubtitle">Objetivo: Ganhar Massa Muscular</p>
+            <div class="main-bar-wrap">
+              <div class="main-bar-fill" id="overallBar"></div>
+            </div>
+            <div class="main-bar-stats">
+              <span id="overallPct">0% concluído</span>
+              <span id="overallStatus">Em andamento</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminders -->
+      <div class="reminders">
+        <div class="reminder-pill" id="waterReminderBox">
+          <div>
+            <strong>💧 Água</strong>
+            <small id="waterTimerText">Próximo em 1h30</small>
+          </div>
+          <button class="btn-mini" onclick="quickAdd(0,0,0,250,'Água 250ml')">+250ml</button>
+        </div>
+        <div class="reminder-pill" id="protReminderBox">
+          <div>
+            <strong>🥩 Proteína</strong>
+            <small id="protTimerText">Próximo em 3h30</small>
+          </div>
+          <button class="btn-mini" onclick="quickAdd(0,2,25,0,'Dose Proteína')">+25g</button>
+        </div>
+      </div>
+
+      <!-- Gemini Code Import -->
+      <div class="card">
+        <div class="section-title">
+          <span>📸 Código do Prato (Gemini)</span>
+          <small style="color: var(--muted); font-weight: 400;">Ex: A5-L14-P40-W200</small>
+        </div>
+        <div class="code-input-row">
+          <input type="text" id="geminiCodeInput" placeholder="Cole o código aqui..." />
+          <button class="btn-primary" onclick="applyGeminiCode()">Aplicar</button>
+        </div>
+      </div>
+
+      <!-- 4 Nutrient Progress Bars with Excess Alert -->
+      <div class="card">
+        <div class="section-title">
+          <span>📊 Balanço Nutricional</span>
+          <small style="color: var(--muted); font-weight: 400;">Alerta automático de excesso</small>
+        </div>
+        <div class="nutrient-list" id="nutrientBars"></div>
+      </div>
+
+      <!-- Quick Presets + Manual Input -->
+      <div class="card">
+        <div class="section-title">
+          <span>⚡ Adição Rápida & Lanches</span>
+        </div>
+        <div class="quick-grid">
+          <button class="chip-btn" onclick="quickAdd(0,0,0,500,'Garrafa Água 500ml')">💧 Água 500ml <span>+500ml</span></button>
+          <button class="chip-btn" onclick="quickAdd(2,1,24,200,'Scoop Whey')">🥤 Scoop Whey <span>+24g P</span></button>
+          <button class="chip-btn" onclick="quickAdd(0,10,12,0,'2 Ovos Cozidos')">🥚 2 Ovos <span>+12g P</span></button>
+          <button class="chip-btn" onclick="quickAdd(14,0,1,0,'1 Banana')">🍌 1 Banana <span>+14g A</span></button>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
+
+        <div class="section-title"><span>✍️ Registrar Manualmente</span></div>
+        <div style="margin-bottom: 8px;">
+          <input type="text" id="manName" placeholder="Nome do alimento (ex: Iogurte, Café...)" />
+        </div>
+        <div class="manual-grid">
+          <div>
+            <label class="field-label">Açúcar (g)</label>
+            <input type="number" id="manSugar" placeholder="0" min="0" step="0.1" />
+          </div>
+          <div>
+            <label class="field-label">Lipídeos (g)</label>
+            <input type="number" id="manFat" placeholder="0" min="0" step="0.1" />
+          </div>
+          <div>
+            <label class="field-label">Proteínas (g)</label>
+            <input type="number" id="manProt" placeholder="0" min="0" step="0.1" />
+          </div>
+          <div>
+            <label class="field-label">Água (ml)</label>
+            <input type="number" id="manWater" placeholder="0" min="0" step="10" />
+          </div>
+        </div>
+        <button class="btn-primary" style="width: 100%;" onclick="addManualEntry()">Adicionar ao Dia</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: HISTÓRICO & GRÁFICOS -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="section-title">
+          <span>📈 Evolução (Últimos 7 dias)</span>
+          <select id="chartMetricSelect" style="width: auto; padding: 6px 10px; font-size: 0.78rem;" onchange="renderHistory()">
+            <option value="pct">% Meta Geral</option>
+            <option value="water">Água (ml)</option>
+            <option value="prot">Proteínas (g)</option>
+            <option value="fat">Lipídeos (g)</option>
+            <option value="sugar">Açúcar (g)</option>
+          </select>
+        </div>
+        <div class="chart-bars" id="weeklyChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>🗄️ Registros de Hoje</span>
+          <span id="todayEntryCount" style="color: var(--muted); font-size: 0.78rem;">0 itens</span>
+        </div>
+        <div id="todayLogsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>📅 Banco de Dados por Dia</span></div>
+        <div id="pastDaysList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PERFIL & METAS -->
+    <section id="view-profile" class="view">
+      <div class="card">
+        <div class="section-title"><span>👤 Seu Perfil & Objetivo</span></div>
+        <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; line-height: 1.4;">
+          As metas ideais e os limites de alerta saudável são calculados automaticamente com base no seu sexo biológico, peso corporal e objetivo.
+        </p>
+
+        <div style="margin-bottom: 12px;">
+          <label class="field-label">Sexo (Mascote e Referência Metabólica)</label>
+          <select id="profSex">
+            <option value="M">Masculino</option>
+            <option value="F">Feminino</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label class="field-label">Peso Atual (kg)</label>
+          <input type="number" id="profWeight" value="75" min="35" max="250" step="0.5" />
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label class="field-label">Objetivo Principal</label>
+          <select id="profGoal">
+            <option value="bulk">Ganhar Massa Muscular (Hipertrofia)</option>
+            <option value="maintain">Manter Peso & Saúde</option>
+            <option value="cut">Emagrecer (Definição)</option>
+          </select>
+        </div>
+
+        <button class="btn-primary" style="width: 100%;" onclick="saveProfile()">Salvar e Recalcular Metas</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>🎯 Suas Metas & Tetos de Alerta</span></div>
+        <div id="targetsSummary" style="font-size: 0.84rem; line-height: 1.7; color: var(--muted);"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" onclick="switchTab('home', this)">
+        <span class="nav-icon">🏠</span>
+        <span>Hoje</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('history', this)">
+        <span class="nav-icon">📊</span>
+        <span>Histórico</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('profile', this)">
+        <span class="nav-icon">⚙️</span>
+        <span>Perfil</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'fitpulse_db_v1';
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      return {
+        profile: { sex: 'M', weight: 74, goal: 'bulk' },
+        days: {},
+        lastWaterTime: Date.now(),
+        lastProtTime: Date.now(),
+        poseOffset: 0
+      };
+    }
+
+    let db = loadDB();
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function ensureToday() {
+      const key = getTodayKey();
+      if (!db.days[key]) {
+        db.days[key] = { entries: [] };
+        saveDB();
+      }
+      return db.days[key];
+    }
+
+    // Nutritional Targets & Healthy Excess Thresholds
+    function calculateTargets(profile) {
+      const w = Math.max(35, Number(profile.weight) || 70);
+      const isMale = profile.sex === 'M';
+      const goal = profile.goal;
+
+      let waterTarget, protTarget, fatTarget, sugarTarget;
+
+      if (goal === 'bulk') {
+        waterTarget = Math.round(w * 40);
+        protTarget = Math.round(w * 2.0);
+        fatTarget = Math.round(w * 1.0);
+        sugarTarget = isMale ? 36 : 25;
+      } else if (goal === 'cut') {
+        waterTarget = Math.round(w * 38);
+        protTarget = Math.round(w * 2.2);
+        fatTarget = Math.round(w * 0.75);
+        sugarTarget = isMale ? 25 : 20;
+      } else {
+        waterTarget = Math.round(w * 35);
+        protTarget = Math.round(w * 1.6);
+        fatTarget = Math.round(w * 0.9);
+        sugarTarget = isMale ? 30 : 25;
+      }
+
+      return {
+        water: { target: waterTarget, max: Math.round(waterTarget * 1.35), unit: 'ml', label: 'Água', icon: '💧', color: '#38bdf8' },
+        prot:  { target: protTarget,  max: Math.round(protTarget * 1.25),  unit: 'g',  label: 'Proteínas', icon: '🥩', color: '#ff6b5b' },
+        fat:   { target: fatTarget,   max: Math.round(fatTarget * 1.20),   unit: 'g',  label: 'Lipídeos', icon: '🥑', color: '#f59e0b' },
+        sugar: { target: sugarTarget, max: sugarTarget,                    unit: 'g',  label: 'Açúcar (Limite)', icon: '🍬', color: '#a855f7', isLimit: true }
+      };
+    }
+
+    // Cute Fitness Mascot SVG (3 Poses rotating every 2 hours, Male & Female)
+    const POSE_NAMES = ['Duplo Bíceps', 'Tríceps & Força', 'Supino Halter'];
+
+    function getCurrentPoseIndex() {
+      const twoHourBlock = Math.floor(Date.now() / (2 * 60 * 60 * 1000));
+      return (twoHourBlock + (db.poseOffset || 0)) % 3;
+    }
+
+    function renderMascot() {
+      const pose = getCurrentPoseIndex();
+      const isFemale = db.profile.sex === 'F';
+      document.getElementById('poseName').textContent = POSE_NAMES[pose];
+
+      const skin = '#ffcdb2';
+      const hair = isFemale ? '#5c3a21' : '#1f2937';
+      const outfit = isFemale ? '#ff6b5b' : '#38bdf8';
+
+      let hairSvg = isFemale
+        ? `<path d="M32 34 Q26 52 30 62 M68 34 Q74 52 70 62" stroke="${hair}" stroke-width="6" stroke-linecap="round" fill="none"/>
+           <path d="M32 32 Q50 14 68 32 Z" fill="${hair}"/>`
+        : `<path d="M33 30 Q50 15 67 30 Q62 22 50 22 Q38 22 33 30 Z" fill="${hair}"/>`;
+
+      let armsSvg = '';
+      if (pose === 0) {
+        // Double Biceps
+        armsSvg = `
+          <path d="M34 52 L20 46 L22 30" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M66 52 L80 46 L78 30" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="22" cy="28" r="5" fill="${skin}"/>
+          <circle cx="78" cy="28" r="5" fill="${skin}"/>
+        `;
+      } else if (pose === 1) {
+        // Side flex / one arm up
+        armsSvg = `
+          <path d="M34 52 L24 64 L32 72" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M66 52 L82 42 L74 26" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="74" cy="24" r="5" fill="${skin}"/>
+        `;
+      } else {
+        // Overhead Dumbbell Press
+        armsSvg = `
+          <path d="M34 52 L24 34 L28 20" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M66 52 L76 34 L72 20" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="18" y="15" width="72" height="5" rx="2" fill="#9ca3af"/>
+          <rect x="14" y="11" width="7" height="13" rx="2" fill="#ff6b5b"/>
+          <rect x="87" y="11" width="7" height="13" rx="2" fill="#ff6b5b"/>
+        `;
+      }
+
+      const svg = `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          ${hairSvg}
+          <!-- Legs -->
+          <path d="M42 74 L40 92 M58 74 L60 92" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
+          <!-- Shorts -->
+          <rect x="35" y="66" width="30" height="12" rx="4" fill="#2a2f3d"/>
+          <!-- Torso -->
+          <path d="M34 48 Q50 44 66 48 L63 68 L37 68 Z" fill="${outfit}"/>
+          ${armsSvg}
+          <!-- Head -->
+          <circle cx="50" cy="34" r="15" fill="${skin}"/>
+          <!-- Cute Eyes & Smile -->
+          <circle cx="45" cy="33" r="2" fill="#111827"/>
+          <circle cx="55" cy="33" r="2" fill="#111827"/>
+          <path d="M46 39 Q50 43 54 39" stroke="#111827" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <!-- Sweatband -->
+          <rect x="36" y="24" width="28" height="4" rx="2" fill="${outfit}"/>
+        </svg>
+      `;
+      document.getElementById('mascotSvg').innerHTML = svg;
+    }
+
+    function cyclePose() {
+      db.poseOffset = ((db.poseOffset || 0) + 1) % 3;
+      saveDB();
+      renderMascot();
+    }
+
+    function getDayTotals(dayObj) {
+      const entries = (dayObj && dayObj.entries) || [];
+      return entries.reduce((acc, item) => {
+        acc.sugar += Number(item.sugar) || 0;
+        acc.fat += Number(item.fat) || 0;
+        acc.prot += Number(item.prot) || 0;
+        acc.water += Number(item.water) || 0;
+        return acc;
+      }, { sugar: 0, fat: 0, prot: 0, water: 0 });
+    }
+
+    function renderHome() {
+      const today = ensureToday();
+      const totals = getDayTotals(today);
+      const targets = calculateTargets(db.profile);
+
+      const goalLabels = {
+        bulk: 'Ganhar Massa Muscular',
+        maintain: 'Manter Peso & Saúde',
+        cut: 'Emagrecer com Saúde'
+      };
+      document.getElementById('goalSubtitle').textContent = `Objetivo: ${goalLabels[db.profile.goal]} (${db.profile.weight}kg)`;
+
+      // Calculate Overall Bar (Water + Protein + Fat achievement; penalty if sugar exceeded)
+      const wRatio = Math.min(1, totals.water / targets.water.target);
+      const pRatio = Math.min(1, totals.prot / targets.prot.target);
+      const fRatio = Math.min(1, totals.fat / targets.fat.target);
+      let overallPct = Math.round(((wRatio + pRatio + fRatio) / 3) * 100);
+
+      document.getElementById('overallBar').style.width = `${overallPct}%`;
+      document.getElementById('overallPct').textContent = `${overallPct}% das metas positivas`;
+
+      const hasAnyExcess =
+        totals.water > targets.water.max ||
+        totals.prot > targets.prot.max ||
+        totals.fat > targets.fat.max ||
+        totals.sugar > targets.sugar.max;
+
+      const statusEl = document.getElementById('overallStatus');
+      if (hasAnyExcess) {
+        statusEl.textContent = '⚠️ Atenção ao excesso';
+        statusEl.style.color = '#fca5a5';
+      } else if (overallPct >= 100) {
+        statusEl.textContent = '🔥 Meta batida!';
+        statusEl.style.color = '#86efac';
+      } else {
+        statusEl.textContent = 'Em progresso';
+        statusEl.style.color = 'var(--muted)';
+      }
+
+      // Render 4 Bars
+      const container = document.getElementById('nutrientBars');
+      container.innerHTML = '';
+
+      ['water', 'prot', 'fat', 'sugar'].forEach(key => {
+        const cfg = targets[key];
+        const val = Math.round(totals[key] * 10) / 10;
+        const pct = Math.min(100, Math.round((val / cfg.target) * 100));
+        const isExcess = val > cfg.max;
+        const barColor = isExcess ? 'var(--red)' : cfg.color;
+
+        let badgeHtml = '';
+        if (isExcess) {
+          badgeHtml = `<span class="badge-warn">⚠️ Excesso (Limite: ${cfg.max}${cfg.unit})</span>`;
+        } else if (!cfg.isLimit && val >= cfg.target) {
+          badgeHtml = `<span class="badge-ok">✓ Meta atingida</span>`;
+        } else if (cfg.isLimit) {
+          badgeHtml = `<span>Restam ${Math.max(0, Math.round((cfg.max - val) * 10) / 10)}${cfg.unit} do limite</span>`;
+        } else {
+          badgeHtml = `<span>Faltam ${Math.max(0, Math.round((cfg.target - val) * 10) / 10)}${cfg.unit}</span>`;
+        }
+
+        const item = document.createElement('div');
+        item.className = `nutrient-item ${isExcess ? 'alert-excess' : ''}`;
+        item.innerHTML = `
+          <div class="nutrient-head">
+            <div class="nutrient-title">${cfg.icon} ${cfg.label}</div>
+            <div class="nutrient-values"><strong>${val}${cfg.unit}</strong> / ${cfg.target}${cfg.unit}</div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${pct}%; background-color: ${barColor};"></div>
+          </div>
+          <div class="nutrient-foot">
+            <span>Teto saudável: ${cfg.max}${cfg.unit}</span>
+            ${badgeHtml}
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      updateReminders();
+      renderMascot();
+    }
+
+    function updateReminders() {
+      const now = Date.now();
+      const waterInterval = 90 * 60 * 1000;  // 1h30
+      const protInterval = 210 * 60 * 1000;  // 3h30
+
+      const waterLeft = waterInterval - (now - (db.lastWaterTime || now));
+      const protLeft = protInterval - (now - (db.lastProtTime || now));
+
+      const wBox = document.getElementById('waterReminderBox');
+      const wText = document.getElementById('waterTimerText');
+      if (waterLeft <= 0) {
+        wBox.classList.add('due');
+        wText.textContent = 'Hora de beber água!';
+      } else {
+        wBox.classList.remove('due');
+        const mins = Math.ceil(waterLeft / 60000);
+        wText.textContent = `Lembrete em ${mins} min`;
+      }
+
+      const pBox = document.getElementById('protReminderBox');
+      const pText = document.getElementById('protTimerText');
+      if (protLeft <= 0) {
+        pBox.classList.add('due');
+        pText.textContent = 'Hora de proteína!';
+      } else {
+        pBox.classList.remove('due');
+        const mins = Math.ceil(protLeft / 60000);
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        pText.textContent = `Em ${h > 0 ? h + 'h' : ''}${m}m`;
+      }
+    }
+
+    function addEntry(sugar, fat, prot, water, name) {
+      const today = ensureToday();
+      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      today.entries.unshift({
+        id: Date.now() + Math.random(),
+        time: timeStr,
+        name: name || 'Refeição',
+        sugar: Number(sugar) || 0,
+        fat: Number(fat) || 0,
+        prot: Number(prot) || 0,
+        water: Number(water) || 0
+      });
+
+      if (water > 0) db.lastWaterTime = Date.now();
+      if (prot >= 10) db.lastProtTime = Date.now();
+
+      saveDB();
+      renderHome();
+      showToast(`+ ${name || 'Registro adicionado'}!`);
+    }
+
+    function quickAdd(s, f, p, w, name) {
+      addEntry(s, f, p, w, name);
+    }
+
+    function addManualEntry() {
+      const name = document.getElementById('manName').value.trim() || 'Lanche Manual';
+      const s = parseFloat(document.getElementById('manSugar').value) || 0;
+      const f = parseFloat(document.getElementById('manFat').value) || 0;
+      const p = parseFloat(document.getElementById('manProt').value) || 0;
+      const w = parseFloat(document.getElementById('manWater').value) || 0;
+
+      if (s === 0 && f === 0 && p === 0 && w === 0) {
+        showToast('Preencha pelo menos um valor!');
+        return;
+      }
+
+      addEntry(s, f, p, w, name);
+      document.getElementById('manName').value = '';
+      document.getElementById('manSugar').value = '';
+      document.getElementById('manFat').value = '';
+      document.getElementById('manProt').value = '';
+      document.getElementById('manWater').value = '';
+    }
+
+    // Parse Gemini Code: e.g. A6-L14-P42-W250 or A6-L14-P42-W250|Almoço
+    function applyGeminiCode() {
+      const raw = document.getElementById('geminiCodeInput').value.trim();
+      if (!raw) return;
+
+      const [codePart, customName] = raw.split('|');
+      const upper = codePart.toUpperCase();
+
+      const aMatch = upper.match(/A(\d+(?:\.\d+)?)/);
+      const lMatch = upper.match(/L(\d+(?:\.\d+)?)/);
+      const pMatch = upper.match(/P(\d+(?:\.\d+)?)/);
+      const wMatch = upper.match(/W(\d+(?:\.\d+)?)/);
+
+      if (!aMatch && !lMatch && !pMatch && !wMatch) {
+        showToast('Código inválido! Use o formato A0-L0-P0-W0');
+        return;
+      }
+
+      const s = aMatch ? parseFloat(aMatch[1]) : 0;
+      const f = lMatch ? parseFloat(lMatch[1]) : 0;
+      const p = pMatch ? parseFloat(pMatch[1]) : 0;
+      const w = wMatch ? parseFloat(wMatch[1]) : 0;
+
+      addEntry(s, f, p, w, (customName && customName.trim()) || 'Prato Analisado (Gemini)');
+      document.getElementById('geminiCodeInput').value = '';
+    }
+
+    function deleteEntry(id) {
+      const today = ensureToday();
+      today.entries = today.entries.filter(e => e.id !== id);
+      saveDB();
+      renderHome();
+      renderHistory();
+      showToast('Item removido');
+    }
+
+    function renderHistory() {
+      const metric = document.getElementById('chartMetricSelect').value;
+      const targets = calculateTargets(db.profile);
+      const chartEl = document.getElementById('weeklyChart');
+      chartEl.innerHTML = '';
+
+      // Last 7 days
+      const daysArr = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const totals = getDayTotals(db.days[key]);
+
+        let val = 0;
+        if (metric === 'pct') {
+          const wR = Math.min(1, totals.water / targets.water.target);
+          const pR = Math.min(1, totals.prot / targets.prot.target);
+          const fR = Math.min(1, totals.fat / targets.fat.target);
+          val = Math.round(((wR + pR + fR) / 3) * 100);
+        } else {
+          val = totals[metric];
+        }
+        daysArr.push({ key, label, val });
+      }
+
+      const maxVal = Math.max(100, ...daysArr.map(d => d.val));
+
+      daysArr.forEach(item => {
+        const hPct = Math.max(5, Math.round((item.val / maxVal) * 100));
+        const col = document.createElement('div');
+        col.className = 'chart-col';
+        col.innerHTML = `
+          <span style="font-size:0.65rem; color:var(--muted);">${Math.round(item.val)}</span>
+          <div class="chart-bar" style="height: ${hPct}%;"></div>
+          <span class="chart-label">${item.label}</span>
+        `;
+        chartEl.appendChild(col);
+      });
+
+      // Today Logs
+      const today = ensureToday();
+      document.getElementById('todayEntryCount').textContent = `${today.entries.length} itens`;
+      const logsEl = document.getElementById('todayLogsList');
+      logsEl.innerHTML = today.entries.length === 0
+        ? '<p style="font-size:0.8rem; color:var(--muted);">Nenhum registro hoje ainda.</p>'
+        : '';
+
+      today.entries.forEach(e => {
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        div.innerHTML = `
+          <div>
+            <strong>${e.name}</strong> <span style="color:var(--muted); font-size:0.72rem;">• ${e.time}</span>
+            <div class="log-meta">💧${e.water}ml | 🥩${e.prot}g | 🥑${e.fat}g | 🍬${e.sugar}g</div>
+          </div>
+          <button class="del-btn" onclick="deleteEntry(${e.id})">✕</button>
+        `;
+        logsEl.appendChild(div);
+      });
+
+      // All Days Database Summary
+      const pastEl = document.getElementById('pastDaysList');
+      const allKeys = Object.keys(db.days).sort().reverse();
+      pastEl.innerHTML = '';
+      allKeys.forEach(k => {
+        const t = getDayTotals(db.days[k]);
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        div.innerHTML = `
+          <div>
+            <strong>${k.split('-').reverse().join('/')}</strong>
+            <div class="log-meta">💧${Math.round(t.water)}ml • 🥩${Math.round(t.prot)}g • 🥑${Math.round(t.fat)}g • 🍬${Math.round(t.sugar)}g</div>
+          </div>
+          <span style="font-size:0.74rem; color:var(--coral);">${db.days[k].entries.length} reg.</span>
+        `;
+        pastEl.appendChild(div);
+      });
+    }
+
+    function renderProfile() {
+      document.getElementById('profSex').value = db.profile.sex;
+      document.getElementById('profWeight').value = db.profile.weight;
+      document.getElementById('profGoal').value = db.profile.goal;
+
+      const t = calculateTargets(db.profile);
+      document.getElementById('targetsSummary').innerHTML = `
+        💧 <strong>Água:</strong> Meta ${t.water.target}ml (Alerta acima de ${t.water.max}ml)<br/>
+        🥩 <strong>Proteínas:</strong> Meta ${t.prot.target}g (Alerta acima de ${t.prot.max}g)<br/>
+        🥑 <strong>Lipídeos:</strong> Meta ${t.fat.target}g (Alerta acima de ${t.fat.max}g)<br/>
+        🍬 <strong>Açúcar Adicionado:</strong> Teto máximo saudável de ${t.sugar.max}g/dia
+      `;
+    }
+
+    function saveProfile() {
+      db.profile.sex = document.getElementById('profSex').value;
+      db.profile.weight = parseFloat(document.getElementById('profWeight').value) || 70;
+      db.profile.goal = document.getElementById('profGoal').value;
+      saveDB();
+      renderProfile();
+      renderHome();
+      showToast('Perfil e metas atualizados!');
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`view-${tab}`).classList.add('active');
+      btn.classList.add('active');
+
+      if (tab === 'home') renderHome();
+      if (tab === 'history') renderHistory();
+      if (tab === 'profile') renderProfile();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // Init
+    const nowFormatted = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+    document.getElementById('todayLabel').textContent = nowFormatted;
+    renderHome();
+    renderProfile();
+    setInterval(updateReminders, 60000);
+  </script>
+</body>
+</html>
