@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FitPulse" />
   <title>FitPulse — Saúde, Macros & Calorias</title>
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FitPulse%22%2C%22short_name%22%3A%22FitPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23ff6b5b%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2768%27%20font-size%3D%2755%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3E%F0%9F%92%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%3D%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FitPulse%22%2C%22short_name%22%3A%22FitPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23ff6b5b%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2768%27%20font-size%3D%2755%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3E%F0%9F%92%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
   <style>
     :root {
       --bg: #0f1115;
@@ -54,6 +54,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
+      gap: 8px;
     }
 
     .brand h1 {
@@ -66,13 +67,80 @@
       color: var(--coral);
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .date-badge {
       background: var(--card);
       border: 1px solid var(--border);
       padding: 6px 10px;
       border-radius: 20px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .btn-switch-user {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .auth-screen {
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #fff;
+    }
+
+    .saved-profiles-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .profile-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      cursor: pointer;
     }
 
     .card {
@@ -342,6 +410,18 @@
       background: var(--coral-dark);
     }
 
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
     .quick-grid-4 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -562,249 +642,324 @@
   <div id="toast" class="toast">Salvo!</div>
 
   <div class="app-container">
-    <header>
-      <div class="brand">
-        <h1>Fit<span>Pulse</span></h1>
-      </div>
-      <div class="date-badge" id="todayLabel">Hoje</div>
-    </header>
-
-    <!-- VIEW 1: HOJE -->
-    <section id="view-home" class="view active">
+    <!-- TELA DE LOGIN / CRIAÇÃO DE PERFIL -->
+    <div id="authScreen" class="auth-screen" style="display: none;">
       <div class="card">
-        <div class="hero-grid">
-          <div class="mascot-box" onclick="cyclePose()" title="Toque para mudar de pose">
-            <img id="mascotImg" src="assets/homem%20pose%201.png" alt="Mascote" />
-            <div class="pose-tag" id="poseName">Pose 1</div>
+        <div style="text-align: center; margin-bottom: 16px;">
+          <h1 style="font-size: 1.7rem; font-weight: 800;">Fit<span style="color: var(--coral);">Pulse</span></h1>
+          <p style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">
+            Perfis individuais para cada membro da família
+          </p>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tabLoginBtn" class="auth-tab-btn active" onclick="switchAuthTab('login')">Entrar</button>
+          <button id="tabRegisterBtn" class="auth-tab-btn" onclick="switchAuthTab('register')">Criar Perfil</button>
+        </div>
+
+        <!-- FORMULÁRIO DE LOGIN -->
+        <div id="loginForm">
+          <div style="margin-bottom: 10px;">
+            <label class="field-label">Nome do Perfil</label>
+            <input type="text" id="loginName" placeholder="Ex: João, Maria, Lucas..." autocomplete="username" />
           </div>
-          <div class="hero-info">
-            <h2 id="greetingTitle">Meta Diária</h2>
-            <p class="hero-sub" id="goalSubtitle">Objetivo: Ganhar Massa Muscular</p>
-            <div class="speech-bubble" id="mascotSpeech">Bora treinar e bater as metas!</div>
-            <div class="main-bar-wrap">
-              <div class="main-bar-fill" id="overallBar"></div>
+          <div style="margin-bottom: 14px;">
+            <label class="field-label">Senha</label>
+            <input type="password" id="loginPassword" placeholder="Digite sua senha" autocomplete="current-password" />
+          </div>
+          <button class="btn-primary" style="width: 100%;" onclick="handleLogin()">Entrar no Meu Perfil</button>
+
+          <div id="savedProfilesWrap" style="margin-top: 14px; display: none;">
+            <small class="field-label">Perfis cadastrados neste dispositivo (toque para preencher o nome):</small>
+            <div id="savedProfilesList" class="saved-profiles-list"></div>
+          </div>
+        </div>
+
+        <!-- FORMULÁRIO DE CRIAÇÃO DE PERFIL -->
+        <div id="registerForm" style="display: none;">
+          <div style="margin-bottom: 10px;">
+            <label class="field-label">Nome</label>
+            <input type="text" id="regName" placeholder="Seu nome" autocomplete="off" />
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label class="field-label">Crie uma Senha</label>
+            <input type="password" id="regPassword" placeholder="Mínimo de 3 caracteres" autocomplete="new-password" />
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label class="field-label">Sexo (Personagem)</label>
+            <select id="regSex">
+              <option value="M">Masculino (Homem)</option>
+              <option value="F">Feminino (Mulher)</option>
+            </select>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label class="field-label">Peso Atual (kg)</label>
+            <input type="number" id="regWeight" value="75" min="35" max="250" step="0.5" />
+          </div>
+          <div style="margin-bottom: 14px;">
+            <label class="field-label">Objetivo Principal</label>
+            <select id="regGoal">
+              <option value="bulk">Ganhar Massa Muscular</option>
+              <option value="maintain">Manter Peso & Saúde</option>
+              <option value="cut">Emagrecer (Definição)</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width: 100%;" onclick="handleRegister()">Criar Perfil e Entrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APLICAÇÃO PRINCIPAL (QUANDO LOGADO) -->
+    <div id="mainApp" style="display: none;">
+      <header>
+        <div class="brand">
+          <h1>Fit<span>Pulse</span></h1>
+        </div>
+        <div class="header-actions">
+          <div class="date-badge" id="activeUserBadge">Perfil</div>
+          <div class="date-badge" id="todayLabel">Hoje</div>
+          <button class="btn-switch-user" onclick="logoutUser()">Trocar</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: HOJE -->
+      <section id="view-home" class="view active">
+        <div class="card">
+          <div class="hero-grid">
+            <div class="mascot-box" onclick="cyclePose()" title="Toque para mudar de pose">
+              <img id="mascotImg" src="assets/homem%20pose%201.png" alt="Mascote" />
+              <div class="pose-tag" id="poseName">Pose 1</div>
             </div>
-            <div class="main-bar-stats">
-              <span id="overallPct">0% concluído</span>
-              <span id="overallStatus">Em progresso</span>
+            <div class="hero-info">
+              <h2 id="greetingTitle">Meta Diária</h2>
+              <p class="hero-sub" id="goalSubtitle">Objetivo: Ganhar Massa Muscular</p>
+              <div class="speech-bubble" id="mascotSpeech">Bora treinar e bater as metas!</div>
+              <div class="main-bar-wrap">
+                <div class="main-bar-fill" id="overallBar"></div>
+              </div>
+              <div class="main-bar-stats">
+                <span id="overallPct">0% concluído</span>
+                <span id="overallStatus">Em progresso</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="reminders">
-        <div class="reminder-pill" id="waterReminderBox">
-          <div>
-            <strong>💧 Água</strong>
-            <small id="waterTimerText">Em 90 min</small>
+        <div class="reminders">
+          <div class="reminder-pill" id="waterReminderBox">
+            <div>
+              <strong>💧 Água</strong>
+              <small id="waterTimerText">Em 90 min</small>
+            </div>
+            <button class="btn-mini" onclick="quickAdd(0,0,0,250,'Água 250ml')">+250ml</button>
           </div>
-          <button class="btn-mini" onclick="quickAdd(0,0,0,250,'Água 250ml')">+250ml</button>
-        </div>
-        <div class="reminder-pill" id="protReminderBox">
-          <div>
-            <strong>🥩 Proteína</strong>
-            <small id="protTimerText">Em 3h30</small>
-          </div>
-          <button class="btn-mini" onclick="quickAdd(0,2,25,0,'Dose Proteína')">+25g</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span>📸 Código do Prato (Gemini)</span>
-          <small style="color: var(--muted); font-weight: 400;">Ex: A5-L14-P40-W250</small>
-        </div>
-        <div class="code-input-row">
-          <input type="text" id="geminiCodeInput" placeholder="Cole o código aqui..." />
-          <button class="btn-primary" onclick="applyGeminiCode()">Aplicar</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span>📊 Balanço dos Macros & Água</span>
-        </div>
-        <div class="nutrient-list" id="nutrientBars"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title"><span>⚡ Botões Rápidos de Adição</span></div>
-        <div class="quick-grid-4">
-          <button class="chip-btn" onclick="quickAdd(0,0,0,500,'Água 500ml')">💧 Água <span>+500ml</span></button>
-          <button class="chip-btn" onclick="quickAdd(0,2,25,0,'Porção Proteína')">🥩 Proteína <span>+25g</span></button>
-          <button class="chip-btn" onclick="quickAdd(0,20,0,0,'Lipídeos (+20g)')">🥑 Lipídeos <span>+20g</span></button>
-          <button class="chip-btn" onclick="quickAdd(50,0,0,0,'Açúcar (+50g)')">🍬 Açúcar <span>+50g</span></button>
-        </div>
-
-        <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
-
-        <div class="section-title"><span>✍️ Registrar Manualmente</span></div>
-        <div style="margin-bottom: 8px;">
-          <input type="text" id="manName" placeholder="Nome do alimento ou lanche..." />
-        </div>
-        <div class="manual-grid">
-          <div>
-            <label class="field-label">Açúcar (g)</label>
-            <input type="number" id="manSugar" placeholder="0" min="0" step="0.1" />
-          </div>
-          <div>
-            <label class="field-label">Lipídeos (g)</label>
-            <input type="number" id="manFat" placeholder="0" min="0" step="0.1" />
-          </div>
-          <div>
-            <label class="field-label">Proteínas (g)</label>
-            <input type="number" id="manProt" placeholder="0" min="0" step="0.1" />
-          </div>
-          <div>
-            <label class="field-label">Água (ml)</label>
-            <input type="number" id="manWater" placeholder="0" min="0" step="10" />
+          <div class="reminder-pill" id="protReminderBox">
+            <div>
+              <strong>🥩 Proteína</strong>
+              <small id="protTimerText">Em 3h30</small>
+            </div>
+            <button class="btn-mini" onclick="quickAdd(0,2,25,0,'Dose Proteína')">+25g</button>
           </div>
         </div>
-        <button class="btn-primary" style="width: 100%;" onclick="addManualEntry()">Adicionar ao Dia</button>
-      </div>
-    </section>
 
-    <!-- VIEW 2: CALORIAS -->
-    <section id="view-calories" class="view">
-      <div class="card">
-        <div class="section-title"><span>🔥 Balanço Calórico do Dia</span></div>
-        <div class="kcal-summary">
-          <div class="kcal-box">
-            <small>Consumidas</small>
-            <strong id="kcalInTotal" style="color: var(--coral);">0 kcal</strong>
+        <div class="card">
+          <div class="section-title">
+            <span>📸 Código do Prato (Gemini)</span>
+            <small style="color: var(--muted); font-weight: 400;">Ex: A5-L14-P40-W250</small>
           </div>
-          <div class="kcal-box">
-            <small>Gastas</small>
-            <strong id="kcalOutTotal" style="color: var(--blue);">0 kcal</strong>
-          </div>
-          <div class="kcal-box">
-            <small>Saldo Líquido</small>
-            <strong id="kcalNetTotal">0 kcal</strong>
+          <div class="code-input-row">
+            <input type="text" id="geminiCodeInput" placeholder="Cole o código aqui..." />
+            <button class="btn-primary" onclick="applyGeminiCode()">Aplicar</button>
           </div>
         </div>
-        <div id="kcalCongratsBox" class="congrats-banner" style="display:none;"></div>
-        <p id="kcalGoalInfo" style="font-size:0.78rem; color:var(--muted); line-height:1.4;"></p>
-      </div>
 
-      <div class="card">
-        <div class="section-title"><span>➕ Adicionar Calorias</span></div>
-        <div style="margin-bottom: 10px;">
-          <label class="field-label">Tipo de Registro</label>
-          <select id="kcalType">
-            <option value="in">🍽️ Calorias Consumidas (Refeição / Lanche)</option>
-            <option value="out">🏃 Calorias Gastas (Cardio / Musculação)</option>
-          </select>
-        </div>
-        <div style="margin-bottom: 10px;">
-          <label class="field-label">Descrição</label>
-          <input type="text" id="kcalDesc" placeholder="Ex: Almoço / Corrida 30min" />
-        </div>
-        <div style="margin-bottom: 12px;">
-          <label class="field-label">Quantidade (kcal)</label>
-          <input type="number" id="kcalAmount" placeholder="Ex: 450" min="1" step="1" />
-        </div>
-        <button class="btn-primary" style="width:100%;" onclick="addCalorieEntry()">Salvar Calorias</button>
-      </div>
-
-      <div class="card">
-        <div class="section-title"><span>📝 Registros de Calorias de Hoje</span></div>
-        <div id="kcalLogsList"></div>
-      </div>
-    </section>
-
-    <!-- VIEW 3: HISTÓRICO & GRÁFICOS -->
-    <section id="view-history" class="view">
-      <div class="card">
-        <div class="section-title">
-          <span>📈 Evolução (Últimos 7 dias)</span>
-          <select id="chartMetricSelect" style="width: auto; padding: 6px 10px; font-size: 0.78rem;" onchange="renderHistory()">
-            <option value="pct">% Meta Geral</option>
-            <option value="water">Água (ml)</option>
-            <option value="prot">Proteínas (g)</option>
-            <option value="fat">Lipídeos (g)</option>
-            <option value="sugar">Açúcar (g)</option>
-          </select>
-        </div>
-        <div class="chart-bars" id="weeklyChart"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span>🗄️ Registros de Macros de Hoje</span>
-          <span id="todayEntryCount" style="color: var(--muted); font-size: 0.78rem;">0 itens</span>
-        </div>
-        <div id="todayLogsList"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title"><span>📅 Banco de Dados por Dia</span></div>
-        <div id="pastDaysList"></div>
-      </div>
-    </section>
-
-    <!-- VIEW 4: PERFIL & METAS -->
-    <section id="view-profile" class="view">
-      <div class="card">
-        <div class="section-title"><span>👤 Seu Perfil & Objetivo</span></div>
-        <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; line-height: 1.4;">
-          Configurações para adaptar os macros, limites e o boneco 3D.
-        </p>
-
-        <div style="margin-bottom: 12px;">
-          <label class="field-label">Sexo (Personagem)</label>
-          <select id="profSex">
-            <option value="M">Masculino (Menino)</option>
-            <option value="F">Feminino (Menina)</option>
-          </select>
+        <div class="card">
+          <div class="section-title">
+            <span>📊 Balanço dos Macros & Água</span>
+          </div>
+          <div class="nutrient-list" id="nutrientBars"></div>
         </div>
 
-        <div style="margin-bottom: 12px;">
-          <label class="field-label">Peso Atual (kg)</label>
-          <input type="number" id="profWeight" value="75" min="35" max="250" step="0.5" />
+        <div class="card">
+          <div class="section-title"><span>⚡ Botões Rápidos de Adição</span></div>
+          <div class="quick-grid-4">
+            <button class="chip-btn" onclick="quickAdd(0,0,0,500,'Água 500ml')">💧 Água <span>+500ml</span></button>
+            <button class="chip-btn" onclick="quickAdd(0,2,25,0,'Porção Proteína')">🥩 Proteína <span>+25g</span></button>
+            <button class="chip-btn" onclick="quickAdd(0,20,0,0,'Lipídeos (+20g)')">🥑 Lipídeos <span>+20g</span></button>
+            <button class="chip-btn" onclick="quickAdd(50,0,0,0,'Açúcar (+50g)')">🍬 Açúcar <span>+50g</span></button>
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
+
+          <div class="section-title"><span>✍️ Registrar Manualmente</span></div>
+          <div style="margin-bottom: 8px;">
+            <input type="text" id="manName" placeholder="Nome do alimento ou lanche..." />
+          </div>
+          <div class="manual-grid">
+            <div>
+              <label class="field-label">Açúcar (g)</label>
+              <input type="number" id="manSugar" placeholder="0" min="0" step="0.1" />
+            </div>
+            <div>
+              <label class="field-label">Lipídeos (g)</label>
+              <input type="number" id="manFat" placeholder="0" min="0" step="0.1" />
+            </div>
+            <div>
+              <label class="field-label">Proteínas (g)</label>
+              <input type="number" id="manProt" placeholder="0" min="0" step="0.1" />
+            </div>
+            <div>
+              <label class="field-label">Água (ml)</label>
+              <input type="number" id="manWater" placeholder="0" min="0" step="10" />
+            </div>
+          </div>
+          <button class="btn-primary" style="width: 100%;" onclick="addManualEntry()">Adicionar ao Dia</button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CALORIAS -->
+      <section id="view-calories" class="view">
+        <div class="card">
+          <div class="section-title"><span>🔥 Balanço Calórico do Dia</span></div>
+          <div class="kcal-summary">
+            <div class="kcal-box">
+              <small>Consumidas</small>
+              <strong id="kcalInTotal" style="color: var(--coral);">0 kcal</strong>
+            </div>
+            <div class="kcal-box">
+              <small>Gastas</small>
+              <strong id="kcalOutTotal" style="color: var(--blue);">0 kcal</strong>
+            </div>
+            <div class="kcal-box">
+              <small>Saldo Líquido</small>
+              <strong id="kcalNetTotal">0 kcal</strong>
+            </div>
+          </div>
+          <div id="kcalCongratsBox" class="congrats-banner" style="display:none;"></div>
+          <p id="kcalGoalInfo" style="font-size:0.78rem; color:var(--muted); line-height:1.4;"></p>
         </div>
 
-        <div style="margin-bottom: 14px;">
-          <label class="field-label">Objetivo Principal</label>
-          <select id="profGoal">
-            <option value="bulk">Ganhar Massa Muscular</option>
-            <option value="maintain">Manter Peso & Saúde</option>
-            <option value="cut">Emagrecer (Definição)</option>
-          </select>
+        <div class="card">
+          <div class="section-title"><span>➕ Adicionar Calorias</span></div>
+          <div style="margin-bottom: 10px;">
+            <label class="field-label">Tipo de Registro</label>
+            <select id="kcalType">
+              <option value="in">🍽️ Calorias Consumidas (Refeição / Lanche)</option>
+              <option value="out">🏃 Calorias Gastas (Cardio / Musculação)</option>
+            </select>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label class="field-label">Descrição</label>
+            <input type="text" id="kcalDesc" placeholder="Ex: Almoço / Corrida 30min" />
+          </div>
+          <div style="margin-bottom: 12px;">
+            <label class="field-label">Quantidade (kcal)</label>
+            <input type="number" id="kcalAmount" placeholder="Ex: 450" min="1" step="1" />
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="addCalorieEntry()">Salvar Calorias</button>
         </div>
 
-        <button class="btn-primary" style="width: 100%;" onclick="saveProfile()">Salvar e Recalcular Metas</button>
-      </div>
+        <div class="card">
+          <div class="section-title"><span>📝 Registros de Calorias de Hoje</span></div>
+          <div id="kcalLogsList"></div>
+        </div>
+      </section>
 
-      <div class="card">
-        <div class="section-title"><span>🎯 Suas Metas & Limites Atuais</span></div>
-        <div id="targetsSummary" style="font-size: 0.84rem; line-height: 1.7; color: var(--muted);"></div>
-      </div>
-    </section>
+      <!-- VIEW 3: HISTÓRICO & GRÁFICOS -->
+      <section id="view-history" class="view">
+        <div class="card">
+          <div class="section-title">
+            <span>📈 Evolução (Últimos 7 dias)</span>
+            <select id="chartMetricSelect" style="width: auto; padding: 6px 10px; font-size: 0.78rem;" onchange="renderHistory()">
+              <option value="pct">% Meta Geral</option>
+              <option value="water">Água (ml)</option>
+              <option value="prot">Proteínas (g)</option>
+              <option value="fat">Lipídeos (g)</option>
+              <option value="sugar">Açúcar (g)</option>
+            </select>
+          </div>
+          <div class="chart-bars" id="weeklyChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>🗄️ Registros de Macros de Hoje</span>
+            <span id="todayEntryCount" style="color: var(--muted); font-size: 0.78rem;">0 itens</span>
+          </div>
+          <div id="todayLogsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>📅 Banco de Dados por Dia</span></div>
+          <div id="pastDaysList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PERFIL & METAS -->
+      <section id="view-profile" class="view">
+        <div class="card">
+          <div class="section-title"><span>👤 Seu Perfil & Objetivo</span></div>
+          <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; line-height: 1.4;">
+            Configurações do perfil ativo: <strong id="profileOwnerLabel" style="color: var(--text);">—</strong>
+          </p>
+
+          <div style="margin-bottom: 12px;">
+            <label class="field-label">Sexo (Personagem)</label>
+            <select id="profSex">
+              <option value="M">Masculino (Homem)</option>
+              <option value="F">Feminino (Mulher)</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label class="field-label">Peso Atual (kg)</label>
+            <input type="number" id="profWeight" value="75" min="35" max="250" step="0.5" />
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label class="field-label">Objetivo Principal</label>
+            <select id="profGoal">
+              <option value="bulk">Ganhar Massa Muscular</option>
+              <option value="maintain">Manter Peso & Saúde</option>
+              <option value="cut">Emagrecer (Definição)</option>
+            </select>
+          </div>
+
+          <button class="btn-primary" style="width: 100%; margin-bottom: 8px;" onclick="saveProfile()">Salvar e Recalcular Metas</button>
+          <button class="btn-secondary" onclick="logoutUser()">Sair / Trocar de Membro da Família</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>🎯 Suas Metas & Limites Atuais</span></div>
+          <div id="targetsSummary" style="font-size: 0.84rem; line-height: 1.7; color: var(--muted);"></div>
+        </div>
+      </section>
+
+      <nav class="bottom-nav">
+        <div class="nav-inner">
+          <button class="nav-btn active" onclick="switchTab('home', this)">
+            <span class="nav-icon">🏠</span>
+            <span>Hoje</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('calories', this)">
+            <span class="nav-icon">🔥</span>
+            <span>Calorias</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('history', this)">
+            <span class="nav-icon">📊</span>
+            <span>Histórico</span>
+          </button>
+          <button class="nav-btn" onclick="switchTab('profile', this)">
+            <span class="nav-icon">⚙️</span>
+            <span>Perfil</span>
+          </button>
+        </div>
+      </nav>
+    </div>
   </div>
 
-  <nav class="bottom-nav">
-    <div class="nav-inner">
-      <button class="nav-btn active" onclick="switchTab('home', this)">
-        <span class="nav-icon">🏠</span>
-        <span>Hoje</span>
-      </button>
-      <button class="nav-btn" onclick="switchTab('calories', this)">
-        <span class="nav-icon">🔥</span>
-        <span>Calorias</span>
-      </button>
-      <button class="nav-btn" onclick="switchTab('history', this)">
-        <span class="nav-icon">📊</span>
-        <span>Histórico</span>
-      </button>
-      <button class="nav-btn" onclick="switchTab('profile', this)">
-        <span class="nav-icon">⚙️</span>
-        <span>Perfil</span>
-      </button>
-    </div>
-  </nav>
-
   <script>
-    const STORAGE_KEY = 'fitpulse_db_v2';
+    const STORAGE_KEY = 'fitpulse_family_db_v1';
 
     function getDateKeyOffset(offsetDays = 0) {
       const now = new Date();
@@ -819,13 +974,28 @@
       return getDateKeyOffset(0);
     }
 
-    function loadDB() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try { return JSON.parse(raw); } catch (e) {}
+    function normalizeName(name) {
+      return (name || '').trim().toLowerCase();
+    }
+
+    function simpleHash(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
       }
+      return String(hash);
+    }
+
+    function createEmptyUserData(name, password, sex, weight, goal) {
       return {
-        profile: { sex: 'M', weight: 75, goal: 'bulk' },
+        displayName: name.trim(),
+        passwordHash: simpleHash(password),
+        profile: {
+          sex: sex || 'M',
+          weight: Math.max(35, Number(weight) || 75),
+          goal: goal || 'bulk'
+        },
         days: {},
         lastWaterTime: Date.now(),
         lastProtTime: Date.now(),
@@ -833,423 +1003,86 @@
       };
     }
 
-    let db = loadDB();
-
-    function saveDB() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
-
-    function ensureDay(key) {
-      if (!db.days[key]) {
-        db.days[key] = { entries: [], kcalEntries: [] };
-        saveDB();
-      }
-      if (!db.days[key].kcalEntries) db.days[key].kcalEntries = [];
-      return db.days[key];
-    }
-
-    function ensureToday() {
-      return ensureDay(getTodayKey());
-    }
-
-    function calculateTargets(profile) {
-      const w = Math.max(35, Number(profile.weight) || 70);
-      const goal = profile.goal;
-
-      let waterTarget, protTarget, fatTarget;
-      const sugarLimit = 50;
-
-      if (goal === 'bulk') {
-        waterTarget = Math.round(w * 40);
-        protTarget = Math.round(w * 2.0);
-        fatTarget = Math.round(w * 1.0);
-      } else if (goal === 'cut') {
-        waterTarget = Math.round(w * 38);
-        protTarget = Math.round(w * 2.2);
-        fatTarget = Math.round(w * 0.75);
-      } else {
-        waterTarget = Math.round(w * 35);
-        protTarget = Math.round(w * 1.6);
-        fatTarget = Math.round(w * 0.9);
-      }
-
-      return {
-        water: { target: waterTarget, max: Math.round(waterTarget * 1.35), unit: 'ml', label: 'Água', icon: '💧', color: '#38bdf8' },
-        prot:  { target: protTarget,  max: Math.round(protTarget * 1.25),  unit: 'g',  label: 'Proteínas', icon: '🥩', color: '#ff6b5b' },
-        fat:   { target: fatTarget,   max: Math.round(fatTarget * 1.20),   unit: 'g',  label: 'Lipídeos', icon: '🥑', color: '#f59e0b' },
-        sugar: { target: sugarLimit,  max: sugarLimit,                     unit: 'g',  label: 'Açúcar (Máx)', icon: '🍬', color: '#a855f7', isLimit: true }
-      };
-    }
-
-    function getDayTotals(dayObj) {
-      const entries = (dayObj && dayObj.entries) || [];
-      return entries.reduce((acc, item) => {
-        acc.sugar += Number(item.sugar) || 0;
-        acc.fat += Number(item.fat) || 0;
-        acc.prot += Number(item.prot) || 0;
-        acc.water += Number(item.water) || 0;
-        return acc;
-      }, { sugar: 0, fat: 0, prot: 0, water: 0 });
-    }
-
-    function getDayKcalTotals(dayObj) {
-      const list = (dayObj && dayObj.kcalEntries) || [];
-      return list.reduce((acc, item) => {
-        if (item.type === 'in') acc.in += Number(item.amount) || 0;
-        if (item.type === 'out') acc.out += Number(item.amount) || 0;
-        return acc;
-      }, { in: 0, out: 0 });
-    }
-
-    function checkConsecutiveDays(metricKey, isExcess, threshold) {
-      let count = 0;
-      for (let i = 0; i < 5; i++) {
-        const k = getDateKeyOffset(-i);
-        const totals = getDayTotals(db.days[k]);
-        if (isExcess) {
-          if (totals[metricKey] > threshold) count++;
-          else break;
-        } else {
-          if (totals[metricKey] >= threshold) count++;
-          else break;
-        }
-      }
-      return count;
-    }
-
-    function getAssetPath(key) {
-      const isFemale = (db.profile.sex || 'M').toUpperCase() === 'F';
-      const prefix = isFemale ? 'mulher' : 'homem';
-      const ext = 'png';
-
-      const map = {
-        pose1: `${prefix} pose 1.${ext}`,
-        pose2: `${prefix} pose 2.${ext}`,
-        pose3: `${prefix} pose 3.${ext}`,
-        base: isFemale ? `mulher base.${ext}` : `homem corpo base.${ext}`,
-        gordo1: isFemale ? `mulher gorda 1.${ext}` : `homem gordo 1.${ext}`,
-        gordo2: isFemale ? `mulher gorda 2.${ext}` : `homem gordo 2.${ext}`,
-        forte1: `${prefix} forte 1.${ext}`,
-        forte2: `${prefix} forte 2.${ext}`,
-        forte3: `${prefix} forte 3.${ext}`,
-        sede: isFemale ? `mulher magras sede.${ext}` : `homem sede magro.${ext}`,
-        sedeGordo: isFemale ? `mulher gorda sede.${ext}` : `homem gordo sede.${ext}`,
-        carne: `${prefix} carne.${ext}`,
-        lipideos: isFemale ? `mulher oleo.${ext}` : `homem azeite.${ext}`,
-        faltaAcucar: isFemale ? `mulher açucar.${ext}` : `homem chocolate.${ext}`,
-        cardio: isFemale ? `mulher cardio.${ext}` : `homem corrida.${ext}`,
-        excesso2Dias: isFemale ? `mulher muito açucar 2 dias.${ext}` : `homem açucar 2 dias.${ext}`
-      };
-
-      const fileName = map[key] || map.pose1;
-      return `assets/${encodeURIComponent(fileName)}`;
-    }
-
-    function determineMascotState() {
-      const targets = calculateTargets(db.profile);
-      const todayTotals = getDayTotals(ensureToday());
-
-      const now = Date.now();
-      const waterDue = (now - (db.lastWaterTime || now)) >= (90 * 60 * 1000);
-
-      const excessSugarDays = checkConsecutiveDays('sugar', true, targets.sugar.max);
-      const excessFatDays = checkConsecutiveDays('fat', true, targets.fat.max);
-      const hitProtDays = checkConsecutiveDays('prot', false, targets.prot.target);
-
-      const overSugarToday = todayTotals.sugar > targets.sugar.max;
-      const missingProt = todayTotals.prot < targets.prot.target * 0.5;
-      const missingFat = todayTotals.fat < targets.fat.target * 0.4;
-      const missingSugar = todayTotals.sugar < 8;
-
-      if (excessSugarDays >= 2 || excessFatDays >= 2) {
-        return {
-          img: getAssetPath('excesso2Dias'),
-          tag: 'Excesso por 2 dias',
-          speech: 'Exageramos nos últimos dias! Barriguinha pesada por aqui.'
-        };
-      }
-
-      if (overSugarToday) {
-        return {
-          img: getAssetPath('cardio'),
-          tag: 'Excesso de Açúcar (Cardio)',
-          speech: 'Passamos do açúcar hoje! Bora fazer um cardio para compensar.'
-        };
-      }
-
-      if (waterDue) {
-        if (excessSugarDays > 0) {
+    function loadRootDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
           return {
-            img: getAssetPath('sedeGordo'),
-            tag: 'Gordinho com sede',
-            speech: 'Tô com sede e a água tá atrasada!'
+            users: parsed.users || {},
+            activeUserKey: parsed.activeUserKey || null
           };
-        }
-        return {
-          img: getAssetPath('sede'),
-          tag: 'Sede',
-          speech: 'Hora de beber água! Passou do tempo do lembrete.'
-        };
+        } catch (e) {}
       }
-
-      if (missingProt) {
-        return {
-          img: getAssetPath('carne'),
-          tag: 'Falta de Proteína',
-          speech: 'Tá faltando proteína hoje! Que tal uma carne?'
-        };
-      }
-
-      if (missingFat) {
-        return {
-          img: getAssetPath('lipideos'),
-          tag: 'Falta de Lipídeos',
-          speech: 'Faltando gorduras boas! Lembra do azeite/óleo na refeição.'
-        };
-      }
-
-      if (missingSugar) {
-        return {
-          img: getAssetPath('faltaAcucar'),
-          tag: 'Falta de Açúcar',
-          speech: 'Quase sem açúcar hoje... Um docinho cairia bem.'
-        };
-      }
-
-      if (hitProtDays >= 3) {
-        return {
-          img: getAssetPath('forte3'),
-          tag: 'Muito Forte Nível 3',
-          speech: '3+ dias batendo a meta de proteína! Evolução máxima!'
-        };
-      }
-      if (hitProtDays === 2) {
-        return {
-          img: getAssetPath('forte2'),
-          tag: 'Forte Nível 2',
-          speech: '2 dias seguidos batendo proteína! Ficando mais forte.'
-        };
-      }
-      if (hitProtDays === 1) {
-        return {
-          img: getAssetPath('forte1'),
-          tag: 'Forte Nível 1',
-          speech: '1º dia batendo a meta de proteína! Começando a ficar fortinho.'
-        };
-      }
-
-      if (excessSugarDays === 1) {
-        return {
-          img: getAssetPath('gordo1'),
-          tag: 'Gordo Nível 1',
-          speech: 'Passou do limite de açúcar hoje... Ficou um pouco mais cheinho.'
-        };
-      }
-
-      const pIndex = db.currentPoseIndex || 1;
-      return {
-        img: getAssetPath(`pose${pIndex}`),
-        tag: `Pose ${pIndex}`,
-        speech: 'Tudo certo por aqui! Toque em mim para alternar a pose.'
-      };
+      return { users: {}, activeUserKey: null };
     }
 
-    function renderMascot() {
-      const state = determineMascotState();
-      const imgEl = document.getElementById('mascotImg');
-      imgEl.src = state.img;
-      imgEl.onerror = function() {
-        imgEl.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23ff6b5b"/><text x="50" y="55" font-size="20" text-anchor="middle" fill="white">💪</text></svg>';
-      };
-      document.getElementById('poseName').textContent = state.tag;
-      document.getElementById('mascotSpeech').textContent = state.speech;
+    let rootDB = loadRootDB();
+
+    function saveRootDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rootDB));
     }
 
-    function cyclePose() {
-      let current = db.currentPoseIndex || 1;
-      current = (current % 3) + 1;
-      db.currentPoseIndex = current;
-      saveDB();
-      renderMascot();
+    function getCurrentUser() {
+      if (!rootDB.activeUserKey || !rootDB.users[rootDB.activeUserKey]) return null;
+      return rootDB.users[rootDB.activeUserKey];
     }
 
-    function renderHome() {
-      const today = ensureToday();
-      const totals = getDayTotals(today);
-      const targets = calculateTargets(db.profile);
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+      document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+    }
 
-      const goalLabels = {
-        bulk: 'Ganhar Massa Muscular',
-        maintain: 'Manter Peso & Saúde',
-        cut: 'Emagrecer com Saúde'
-      };
-      document.getElementById('goalSubtitle').textContent = `Objetivo: ${goalLabels[db.profile.goal]} (${db.profile.weight}kg)`;
-
-      const wRatio = Math.min(1, totals.water / targets.water.target);
-      const pRatio = Math.min(1, totals.prot / targets.prot.target);
-      const fRatio = Math.min(1, totals.fat / targets.fat.target);
-      const overallPct = Math.round(((wRatio + pRatio + fRatio) / 3) * 100);
-
-      document.getElementById('overallBar').style.width = `${overallPct}%`;
-      document.getElementById('overallPct').textContent = `${overallPct}% metas positivas`;
-
-      const hasAnyExcess =
-        totals.water > targets.water.max ||
-        totals.prot > targets.prot.max ||
-        totals.fat > targets.fat.max ||
-        totals.sugar > targets.sugar.max;
-
-      const statusEl = document.getElementById('overallStatus');
-      if (hasAnyExcess) {
-        statusEl.textContent = '⚠️ Excesso detectado';
-        statusEl.style.color = '#fca5a5';
-      } else if (overallPct >= 100) {
-        statusEl.textContent = '🔥 Meta batida!';
-        statusEl.style.color = '#86efac';
-      } else {
-        statusEl.textContent = 'Em progresso';
-        statusEl.style.color = 'var(--muted)';
+    function renderSavedProfilesChips() {
+      const keys = Object.keys(rootDB.users);
+      const wrap = document.getElementById('savedProfilesWrap');
+      const list = document.getElementById('savedProfilesList');
+      if (keys.length === 0) {
+        wrap.style.display = 'none';
+        return;
       }
-
-      const container = document.getElementById('nutrientBars');
-      container.innerHTML = '';
-
-      ['water', 'prot', 'fat', 'sugar'].forEach(key => {
-        const cfg = targets[key];
-        const val = Math.round(totals[key] * 10) / 10;
-        const pct = Math.min(100, Math.round((val / cfg.target) * 100));
-        const isExcess = val > cfg.max;
-        const barColor = isExcess ? 'var(--red)' : cfg.color;
-
-        let badgeHtml = '';
-        if (isExcess) {
-          badgeHtml = `<span class="badge-warn">⚠️ Passou do limite (${cfg.max}${cfg.unit})</span>`;
-        } else if (!cfg.isLimit && val >= cfg.target) {
-          badgeHtml = `<span class="badge-ok">✓ Meta batida</span>`;
-        } else if (cfg.isLimit) {
-          badgeHtml = `<span>Restam ${Math.max(0, Math.round((cfg.max - val) * 10) / 10)}${cfg.unit}</span>`;
-        } else {
-          badgeHtml = `<span>Faltam ${Math.max(0, Math.round((cfg.target - val) * 10) / 10)}${cfg.unit}</span>`;
-        }
-
-        const item = document.createElement('div');
-        item.className = `nutrient-item ${isExcess ? 'alert-excess' : ''}`;
-        item.innerHTML = `
-          <div class="nutrient-head">
-            <div class="nutrient-title">${cfg.icon} ${cfg.label}</div>
-            <div class="nutrient-values"><strong>${val}${cfg.unit}</strong> / ${cfg.target}${cfg.unit}</div>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width: ${pct}%; background-color: ${barColor};"></div>
-          </div>
-          <div class="nutrient-foot">
-            <span>Teto: ${cfg.max}${cfg.unit}</span>
-            ${badgeHtml}
-          </div>
-        `;
-        container.appendChild(item);
+      wrap.style.display = 'block';
+      list.innerHTML = '';
+      keys.forEach(k => {
+        const u = rootDB.users[k];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'profile-pill';
+        btn.textContent = u.displayName;
+        btn.onclick = () => {
+          document.getElementById('loginName').value = u.displayName;
+          document.getElementById('loginPassword').focus();
+        };
+        list.appendChild(btn);
       });
-
-      updateReminders();
-      renderMascot();
     }
 
-    function updateReminders() {
-      const now = Date.now();
-      const waterInterval = 90 * 60 * 1000;
-      const protInterval = 210 * 60 * 1000;
+    function handleLogin() {
+      const nameInput = document.getElementById('loginName').value;
+      const passInput = document.getElementById('loginPassword').value;
+      const key = normalizeName(nameInput);
 
-      const waterLeft = waterInterval - (now - (db.lastWaterTime || now));
-      const protLeft = protInterval - (now - (db.lastProtTime || now));
-
-      const wBox = document.getElementById('waterReminderBox');
-      const wText = document.getElementById('waterTimerText');
-      if (waterLeft <= 0) {
-        wBox.classList.add('due');
-        wText.textContent = 'Sedento! Beba água';
-      } else {
-        wBox.classList.remove('due');
-        wText.textContent = `Em ${Math.ceil(waterLeft / 60000)} min`;
-      }
-
-      const pBox = document.getElementById('protReminderBox');
-      const pText = document.getElementById('protTimerText');
-      if (protLeft <= 0) {
-        pBox.classList.add('due');
-        pText.textContent = 'Hora da proteína!';
-      } else {
-        pBox.classList.remove('due');
-        const mins = Math.ceil(protLeft / 60000);
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        pText.textContent = `Em ${h > 0 ? h + 'h' : ''}${m}m`;
-      }
-    }
-
-    function addEntry(sugar, fat, prot, water, name) {
-      const today = ensureToday();
-      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      today.entries.unshift({
-        id: Date.now() + Math.random(),
-        time: timeStr,
-        name: name || 'Refeição',
-        sugar: Number(sugar) || 0,
-        fat: Number(fat) || 0,
-        prot: Number(prot) || 0,
-        water: Number(water) || 0
-      });
-
-      if (water > 0) db.lastWaterTime = Date.now();
-      if (prot >= 10) db.lastProtTime = Date.now();
-
-      saveDB();
-      renderHome();
-      showToast(`+ ${name || 'Adicionado'}!`);
-    }
-
-    function quickAdd(s, f, p, w, name) {
-      addEntry(s, f, p, w, name);
-    }
-
-    function addManualEntry() {
-      const name = document.getElementById('manName').value.trim() || 'Lanche Manual';
-      const s = parseFloat(document.getElementById('manSugar').value) || 0;
-      const f = parseFloat(document.getElementById('manFat').value) || 0;
-      const p = parseFloat(document.getElementById('manProt').value) || 0;
-      const w = parseFloat(document.getElementById('manWater').value) || 0;
-
-      if (s === 0 && f === 0 && p === 0 && w === 0) {
-        showToast('Preencha algum valor!');
+      if (!key || !passInput) {
+        showToast('Preencha nome e senha!');
         return;
       }
 
-      addEntry(s, f, p, w, name);
-      document.getElementById('manName').value = '';
-      document.getElementById('manSugar').value = '';
-      document.getElementById('manFat').value = '';
-      document.getElementById('manProt').value = '';
-      document.getElementById('manWater').value = '';
-    }
-
-    function applyGeminiCode() {
-      const raw = document.getElementById('geminiCodeInput').value.trim();
-      if (!raw) return;
-
-      const [codePart, customName] = raw.split('|');
-      const upper = codePart.toUpperCase();
-
-      const aMatch = upper.match(/A(\d+(?:\.\d+)?)/);
-      const lMatch = upper.match(/L(\d+(?:\.\d+)?)/);
-      const pMatch = upper.match(/P(\d+(?:\.\d+)?)/);
-      const wMatch = upper.match(/W(\d+(?:\.\d+)?)/);
-
-      if (!aMatch && !lMatch && !pMatch && !wMatch) {
-        showToast('Código inválido! Use A0-L0-P0-W0');
+      const user = rootDB.users[key];
+      if (!user) {
+        showToast('Perfil não encontrado. Crie um novo!');
         return;
       }
 
-      addEntry(
-        aMatch ? parseFloat(aMatch[1]) : 0,
-        lMatch ? parseFloat(lMatch[1]) : 0,
-        pMatch ? parseFloat(pMatch[1]) : 0,
-        wMatch
+      if (user.passwordHash !== simpleHash(passInput)) {
+        showToast('Senha incorreta!');
+        return;
+      }
+
+      user.currentPoseIndex = Math.floor(Math.random() * 3) + 1;
+      rootDB.activeUserKey = key;
+      saveRootDB();
+
+      document.getElementById('loginPassword').value = '';
