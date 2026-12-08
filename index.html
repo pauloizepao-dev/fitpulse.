@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FitPulse" />
   <title>FitPulse — Saúde, Macros & Calorias</title>
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FitPulse%22%2C%22short_name%22%3A%22FitPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23ff6b5b%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2768%27%20font-size%3D%2755%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3E%F0%9F%92%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FitPulse%22%2C%22short_name%22%3A%22FitPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23ff6b5b%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2768%27%20font-size%3D%2755%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3E%F0%9F%92%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%3D%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
   <style>
     :root {
       --bg: #0f1115;
@@ -83,10 +83,9 @@
       margin-bottom: 14px;
     }
 
-    /* Mascot & Main Progress */
     .hero-grid {
       display: grid;
-      grid-template-columns: 128px 1fr;
+      grid-template-columns: 130px 1fr;
       gap: 14px;
       align-items: center;
     }
@@ -95,25 +94,32 @@
       background: radial-gradient(circle at top, #282e3d, #171a22);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 8px 6px;
+      padding: 10px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+      min-height: 165px;
     }
 
-    .mascot-box svg {
-      width: 108px;
-      height: 108px;
+    .mascot-box img {
+      width: 110px;
+      height: 125px;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+    }
+
+    .mascot-box:active img {
+      transform: scale(0.95);
     }
 
     .pose-tag {
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       color: #ff9e92;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 4px;
       text-align: center;
     }
 
@@ -125,7 +131,7 @@
     .hero-sub {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       line-height: 1.3;
     }
 
@@ -142,7 +148,7 @@
 
     .main-bar-wrap {
       background: var(--bg);
-      height: 15px;
+      height: 14px;
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -159,12 +165,11 @@
     .main-bar-stats {
       display: flex;
       justify-content: space-between;
-      font-size: 0.75rem;
-      margin-top: 6px;
+      font-size: 0.72rem;
+      margin-top: 5px;
       color: var(--muted);
     }
 
-    /* Reminders Strip */
     .reminders {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -211,7 +216,6 @@
       white-space: nowrap;
     }
 
-    /* Nutrient Bars */
     .nutrient-list {
       display: flex;
       flex-direction: column;
@@ -223,18 +227,11 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      transition: border-color 0.3s;
     }
 
     .nutrient-item.alert-excess {
       border-color: var(--red);
       background: rgba(239, 68, 68, 0.1);
-      animation: pulseBorder 1.8s infinite;
-    }
-
-    @keyframes pulseBorder {
-      0%, 100% { border-color: var(--red); }
-      50% { border-color: rgba(239, 68, 68, 0.35); }
     }
 
     .nutrient-head {
@@ -282,7 +279,6 @@
       align-items: center;
       font-size: 0.72rem;
       color: var(--muted);
-      gap: 6px;
     }
 
     .badge-warn {
@@ -392,7 +388,6 @@
       margin-bottom: 4px;
     }
 
-    /* Calories Card */
     .kcal-summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -430,7 +425,6 @@
       margin-bottom: 12px;
     }
 
-    /* Navigation Bar */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -577,12 +571,11 @@
 
     <!-- VIEW 1: HOJE -->
     <section id="view-home" class="view active">
-      <!-- Mascot + General Bar + Speech -->
       <div class="card">
         <div class="hero-grid">
-          <div class="mascot-box" onclick="cyclePose()" title="Toque para alternar pose">
-            <div id="mascotSvg"></div>
-            <div class="pose-tag" id="poseName">Duplo Bíceps</div>
+          <div class="mascot-box" onclick="cyclePose()" title="Toque para mudar de pose">
+            <img id="mascotImg" src="assets/homem%20pose%201.png" alt="Mascote" />
+            <div class="pose-tag" id="poseName">Pose 1</div>
           </div>
           <div class="hero-info">
             <h2 id="greetingTitle">Meta Diária</h2>
@@ -599,7 +592,6 @@
         </div>
       </div>
 
-      <!-- Reminders -->
       <div class="reminders">
         <div class="reminder-pill" id="waterReminderBox">
           <div>
@@ -617,7 +609,6 @@
         </div>
       </div>
 
-      <!-- Gemini Code Import -->
       <div class="card">
         <div class="section-title">
           <span>📸 Código do Prato (Gemini)</span>
@@ -629,20 +620,15 @@
         </div>
       </div>
 
-      <!-- 4 Nutrient Progress Bars with Excess Alert -->
       <div class="card">
         <div class="section-title">
           <span>📊 Balanço dos Macros & Água</span>
-          <small style="color: var(--muted); font-weight: 400;">Alerta de excesso</small>
         </div>
         <div class="nutrient-list" id="nutrientBars"></div>
       </div>
 
-      <!-- Quick Buttons for All Macros + Extras -->
       <div class="card">
-        <div class="section-title">
-          <span>⚡ Botões Rápidos de Adição</span>
-        </div>
+        <div class="section-title"><span>⚡ Botões Rápidos de Adição</span></div>
         <div class="quick-grid-4">
           <button class="chip-btn" onclick="quickAdd(0,0,0,500,'Água 500ml')">💧 Água <span>+500ml</span></button>
           <button class="chip-btn" onclick="quickAdd(0,2,25,0,'Porção Proteína')">🥩 Proteína <span>+25g</span></button>
@@ -654,7 +640,7 @@
 
         <div class="section-title"><span>✍️ Registrar Manualmente</span></div>
         <div style="margin-bottom: 8px;">
-          <input type="text" id="manName" placeholder="Nome do alimento ou lanche leve..." />
+          <input type="text" id="manName" placeholder="Nome do alimento ou lanche..." />
         </div>
         <div class="manual-grid">
           <div>
@@ -706,12 +692,12 @@
           <label class="field-label">Tipo de Registro</label>
           <select id="kcalType">
             <option value="in">🍽️ Calorias Consumidas (Refeição / Lanche)</option>
-            <option value="out">🏃 Calorias Gastas (Musculação / Corrida / Cardio)</option>
+            <option value="out">🏃 Calorias Gastas (Cardio / Musculação)</option>
           </select>
         </div>
         <div style="margin-bottom: 10px;">
           <label class="field-label">Descrição</label>
-          <input type="text" id="kcalDesc" placeholder="Ex: Almoço / Corrida 30min / Treino" />
+          <input type="text" id="kcalDesc" placeholder="Ex: Almoço / Corrida 30min" />
         </div>
         <div style="margin-bottom: 12px;">
           <label class="field-label">Quantidade (kcal)</label>
@@ -761,14 +747,14 @@
       <div class="card">
         <div class="section-title"><span>👤 Seu Perfil & Objetivo</span></div>
         <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; line-height: 1.4;">
-          As metas de macros, água e o limite de açúcar (50g) se adaptam ao seu sexo biológico, peso e objetivo.
+          Configurações para adaptar os macros, limites e o boneco 3D.
         </p>
 
         <div style="margin-bottom: 12px;">
-          <label class="field-label">Sexo (Mascote 3D e Referência)</label>
+          <label class="field-label">Sexo (Personagem)</label>
           <select id="profSex">
-            <option value="M">Masculino</option>
-            <option value="F">Feminino</option>
+            <option value="M">Masculino (Menino)</option>
+            <option value="F">Feminino (Menina)</option>
           </select>
         </div>
 
@@ -780,7 +766,7 @@
         <div style="margin-bottom: 14px;">
           <label class="field-label">Objetivo Principal</label>
           <select id="profGoal">
-            <option value="bulk">Ganhar Massa Muscular (Hipertrofia)</option>
+            <option value="bulk">Ganhar Massa Muscular</option>
             <option value="maintain">Manter Peso & Saúde</option>
             <option value="cut">Emagrecer (Definição)</option>
           </select>
@@ -796,7 +782,6 @@
     </section>
   </div>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <div class="nav-inner">
       <button class="nav-btn active" onclick="switchTab('home', this)">
@@ -840,11 +825,11 @@
         try { return JSON.parse(raw); } catch (e) {}
       }
       return {
-        profile: { sex: 'M', weight: 74, goal: 'bulk' },
+        profile: { sex: 'M', weight: 75, goal: 'bulk' },
         days: {},
-        lastWaterTime: Date.now() - (95 * 60 * 1000),
+        lastWaterTime: Date.now(),
         lastProtTime: Date.now(),
-        poseOffset: 0
+        currentPoseIndex: Math.floor(Math.random() * 3) + 1
       };
     }
 
@@ -872,7 +857,7 @@
       const goal = profile.goal;
 
       let waterTarget, protTarget, fatTarget;
-      const sugarLimit = 50; // Meta máxima de 50g de açúcar
+      const sugarLimit = 50;
 
       if (goal === 'bulk') {
         waterTarget = Math.round(w * 40);
@@ -916,229 +901,174 @@
       }, { in: 0, out: 0 });
     }
 
-    function evaluateCharacterState() {
+    function checkConsecutiveDays(metricKey, isExcess, threshold) {
+      let count = 0;
+      for (let i = 0; i < 5; i++) {
+        const k = getDateKeyOffset(-i);
+        const totals = getDayTotals(db.days[k]);
+        if (isExcess) {
+          if (totals[metricKey] > threshold) count++;
+          else break;
+        } else {
+          if (totals[metricKey] >= threshold) count++;
+          else break;
+        }
+      }
+      return count;
+    }
+
+    function getAssetPath(key) {
+      const isFemale = (db.profile.sex || 'M').toUpperCase() === 'F';
+      const prefix = isFemale ? 'mulher' : 'homem';
+      const ext = 'png';
+
+      const map = {
+        pose1: `${prefix} pose 1.${ext}`,
+        pose2: `${prefix} pose 2.${ext}`,
+        pose3: `${prefix} pose 3.${ext}`,
+        base: isFemale ? `mulher base.${ext}` : `homem corpo base.${ext}`,
+        gordo1: isFemale ? `mulher gorda 1.${ext}` : `homem gordo 1.${ext}`,
+        gordo2: isFemale ? `mulher gorda 2.${ext}` : `homem gordo 2.${ext}`,
+        forte1: `${prefix} forte 1.${ext}`,
+        forte2: `${prefix} forte 2.${ext}`,
+        forte3: `${prefix} forte 3.${ext}`,
+        sede: isFemale ? `mulher magras sede.${ext}` : `homem sede magro.${ext}`,
+        sedeGordo: isFemale ? `mulher gorda sede.${ext}` : `homem gordo sede.${ext}`,
+        carne: `${prefix} carne.${ext}`,
+        lipideos: isFemale ? `mulher oleo.${ext}` : `homem azeite.${ext}`,
+        faltaAcucar: isFemale ? `mulher açucar.${ext}` : `homem chocolate.${ext}`,
+        cardio: isFemale ? `mulher cardio.${ext}` : `homem corrida.${ext}`,
+        excesso2Dias: isFemale ? `mulher muito açucar 2 dias.${ext}` : `homem açucar 2 dias.${ext}`
+      };
+
+      const fileName = map[key] || map.pose1;
+      return `assets/${encodeURIComponent(fileName)}`;
+    }
+
+    function determineMascotState() {
       const targets = calculateTargets(db.profile);
-      const todayKey = getTodayKey();
-      const yKey = getDateKeyOffset(-1);
-      const todayTotals = getDayTotals(ensureDay(todayKey));
-      const yTotals = getDayTotals(db.days[yKey]);
+      const todayTotals = getDayTotals(ensureToday());
 
       const now = Date.now();
       const waterDue = (now - (db.lastWaterTime || now)) >= (90 * 60 * 1000);
 
-      const overSugarToday = todayTotals.sugar > targets.sugar.max;
-      const overSugar2Days = overSugarToday && (yTotals.sugar > targets.sugar.max);
-      const overFat2Days = (todayTotals.fat > targets.fat.max) && (yTotals.fat > targets.fat.max);
-      const hitProt2Days = (todayTotals.prot >= targets.prot.target) && (yTotals.prot >= targets.prot.target);
+      const excessSugarDays = checkConsecutiveDays('sugar', true, targets.sugar.max);
+      const excessFatDays = checkConsecutiveDays('fat', true, targets.fat.max);
+      const hitProtDays = checkConsecutiveDays('prot', false, targets.prot.target);
 
+      const overSugarToday = todayTotals.sugar > targets.sugar.max;
       const missingProt = todayTotals.prot < targets.prot.target * 0.5;
       const missingFat = todayTotals.fat < targets.fat.target * 0.4;
       const missingSugar = todayTotals.sugar < 8;
 
-      if (overSugar2Days || overFat2Days) {
+      if (excessSugarDays >= 2 || excessFatDays >= 2) {
         return {
-          mode: 'belly_ache',
-          speech: overSugar2Days
-            ? 'Ai... 2 dias passando do açúcar! Apertando a barriguinha aqui.'
-            : 'Ufa... 2 dias passando da gordura! Apertando a barriguinha.'
-        };
-      }
-      if (overSugarToday) {
-        return {
-          mode: 'cardio_offer',
-          speech: 'Passou do açúcar hoje! Bora fazer um cardio, tipo uma corrida?'
-        };
-      }
-      if (waterDue) {
-        return {
-          mode: 'thirsty',
-          speech: 'Tô com sede! Passou da hora do lembrete de água!'
-        };
-      }
-      if (hitProt2Days) {
-        return {
-          mode: 'big_biceps',
-          speech: '2 dias batendo a meta de proteína! Olha o tamanho desse bíceps!'
-        };
-      }
-      if (missingProt) {
-        return {
-          mode: 'want_bbq',
-          speech: 'Tá faltando proteína... Bateu vontade de um churrasco!'
-        };
-      }
-      if (missingSugar) {
-        return {
-          mode: 'want_choc',
-          speech: 'Quase nada de açúcar hoje... Que tal uma barrinha de chocolate?'
-        };
-      }
-      if (missingFat) {
-        return {
-          mode: 'want_olive',
-          speech: 'Lipídeos baixos! Que tal colocar um fio de azeite na próxima refeição?'
+          img: getAssetPath('excesso2Dias'),
+          tag: 'Excesso por 2 dias',
+          speech: 'Exageramos nos últimos dias! Barriguinha pesada por aqui.'
         };
       }
 
+      if (overSugarToday) {
+        return {
+          img: getAssetPath('cardio'),
+          tag: 'Excesso de Açúcar (Cardio)',
+          speech: 'Passamos do açúcar hoje! Bora fazer um cardio para compensar.'
+        };
+      }
+
+      if (waterDue) {
+        if (excessSugarDays > 0) {
+          return {
+            img: getAssetPath('sedeGordo'),
+            tag: 'Gordinho com sede',
+            speech: 'Tô com sede e a água tá atrasada!'
+          };
+        }
+        return {
+          img: getAssetPath('sede'),
+          tag: 'Sede',
+          speech: 'Hora de beber água! Passou do tempo do lembrete.'
+        };
+      }
+
+      if (missingProt) {
+        return {
+          img: getAssetPath('carne'),
+          tag: 'Falta de Proteína',
+          speech: 'Tá faltando proteína hoje! Que tal uma carne?'
+        };
+      }
+
+      if (missingFat) {
+        return {
+          img: getAssetPath('lipideos'),
+          tag: 'Falta de Lipídeos',
+          speech: 'Faltando gorduras boas! Lembra do azeite/óleo na refeição.'
+        };
+      }
+
+      if (missingSugar) {
+        return {
+          img: getAssetPath('faltaAcucar'),
+          tag: 'Falta de Açúcar',
+          speech: 'Quase sem açúcar hoje... Um docinho cairia bem.'
+        };
+      }
+
+      if (hitProtDays >= 3) {
+        return {
+          img: getAssetPath('forte3'),
+          tag: 'Muito Forte Nível 3',
+          speech: '3+ dias batendo a meta de proteína! Evolução máxima!'
+        };
+      }
+      if (hitProtDays === 2) {
+        return {
+          img: getAssetPath('forte2'),
+          tag: 'Forte Nível 2',
+          speech: '2 dias seguidos batendo proteína! Ficando mais forte.'
+        };
+      }
+      if (hitProtDays === 1) {
+        return {
+          img: getAssetPath('forte1'),
+          tag: 'Forte Nível 1',
+          speech: '1º dia batendo a meta de proteína! Começando a ficar fortinho.'
+        };
+      }
+
+      if (excessSugarDays === 1) {
+        return {
+          img: getAssetPath('gordo1'),
+          tag: 'Gordo Nível 1',
+          speech: 'Passou do limite de açúcar hoje... Ficou um pouco mais cheinho.'
+        };
+      }
+
+      const pIndex = db.currentPoseIndex || 1;
       return {
-        mode: 'normal',
-        speech: 'Foco total! Mandando bem nas metas do dia.'
+        img: getAssetPath(`pose${pIndex}`),
+        tag: `Pose ${pIndex}`,
+        speech: 'Tudo certo por aqui! Toque em mim para alternar a pose.'
       };
     }
 
-    // 3D-inspired cute character (Male & Female) with 3 gym poses + reactive expressions/props
-    const POSE_NAMES = ['Duplo Bíceps', 'Levantamento Terra', 'Press & Força'];
-
-    function getCurrentPoseIndex() {
-      const twoHourBlock = Math.floor(Date.now() / (2 * 60 * 60 * 1000));
-      return (twoHourBlock + (db.poseOffset || 0)) % 3;
-    }
-
     function renderMascot() {
-      const pose = getCurrentPoseIndex();
-      const state = evaluateCharacterState();
-      const isFemale = db.profile.sex === 'F';
-      document.getElementById('poseName').textContent = `${POSE_NAMES[pose]}`;
+      const state = determineMascotState();
+      const imgEl = document.getElementById('mascotImg');
+      imgEl.src = state.img;
+      imgEl.onerror = function() {
+        imgEl.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23ff6b5b"/><text x="50" y="55" font-size="20" text-anchor="middle" fill="white">💪</text></svg>';
+      };
+      document.getElementById('poseName').textContent = state.tag;
       document.getElementById('mascotSpeech').textContent = state.speech;
-
-      const skin = '#ffd6ba';
-      const skinShade = '#ebb38e';
-      const hair = isFemale ? '#5a3825' : '#2b2118';
-      const hairHighlight = isFemale ? '#7d5037' : '#4a3828';
-      const topColor = isFemale ? '#ff6b5b' : '#f8fafc';
-      const bottomColor = isFemale ? '#334155' : '#2563eb';
-      const bicepScale = state.mode === 'big_biceps' ? 1.35 : 1.0;
-
-      // Eyes & mouth based on state
-      let faceDetails = `
-        <ellipse cx="43" cy="34" rx="4.2" ry="5" fill="#1e1b18"/>
-        <circle cx="44.5" cy="32.3" r="1.7" fill="#fff"/>
-        <ellipse cx="57" cy="34" rx="4.2" ry="5" fill="#1e1b18"/>
-        <circle cx="58.5" cy="32.3" r="1.7" fill="#fff"/>
-        <circle cx="38" cy="39" r="3" fill="#ff8fa3" opacity="0.65"/>
-        <circle cx="62" cy="39" r="3" fill="#ff8fa3" opacity="0.65"/>
-        <path d="M46 41 Q50 45 54 41" stroke="#1e1b18" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-      `;
-
-      if (state.mode === 'thirsty') {
-        faceDetails = `
-          <circle cx="43" cy="34" r="4" fill="#1e1b18"/>
-          <circle cx="57" cy="34" r="4" fill="#1e1b18"/>
-          <path d="M45 43 Q50 38 55 43" stroke="#1e1b18" stroke-width="2.2" fill="none"/>
-          <path d="M72 24 Q77 31 72 35 Q67 31 72 24 Z" fill="#38bdf8"/>
-        `;
-      } else if (state.mode === 'belly_ache') {
-        faceDetails = `
-          <path d="M40 34 L46 36 M46 34 L40 36" stroke="#1e1b18" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M54 36 L60 34 M60 36 L54 34" stroke="#1e1b18" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="50" cy="43" rx="3.5" ry="2.5" fill="#1e1b18"/>
-        `;
-      } else if (state.mode === 'big_biceps') {
-        faceDetails = `
-          <path d="M40 34 Q43 30 46 34" stroke="#1e1b18" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <path d="M54 34 Q57 30 60 34" stroke="#1e1b18" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <path d="M44 40 Q50 47 56 40" stroke="#1e1b18" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        `;
-      }
-
-      // Hair style (Ponytail + bangs for female, tousled 3D hair for male)
-      const hairSvg = isFemale
-        ? `
-          <path d="M70 24 Q88 18 86 42 Q84 54 75 56 Q78 40 70 32 Z" fill="${hair}"/>
-          <circle cx="50" cy="32" r="18" fill="${hair}"/>
-          <path d="M33 28 Q50 14 67 28 L66 36 Q58 29 50 36 Q42 29 34 36 Z" fill="${hairHighlight}"/>
-        `
-        : `
-          <circle cx="50" cy="32" r="18" fill="${hair}"/>
-          <path d="M32 28 Q34 12 48 16 Q54 9 64 15 Q72 18 68 30 Q58 21 50 27 Q41 21 32 28 Z" fill="${hairHighlight}"/>
-        `;
-
-      // 3 Poses + reactive arms/props
-      let bodyAndArmsSvg = '';
-      if (state.mode === 'belly_ache') {
-        bodyAndArmsSvg = `
-          <ellipse cx="50" cy="60" rx="14" ry="13" fill="${topColor}"/>
-          <rect x="38" y="68" width="24" height="12" rx="5" fill="${bottomColor}"/>
-          <path d="M41 80 L39 94 M59 80 L61 94" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M36 53 Q38 64 47 63" stroke="${skin}" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-          <path d="M64 53 Q62 64 53 63" stroke="${skin}" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-        `;
-      } else if (state.mode === 'want_bbq') {
-        bodyAndArmsSvg = `
-          <rect x="38" y="49" width="24" height="20" rx="8" fill="${topColor}"/>
-          <rect x="38" y="67" width="24" height="12" rx="5" fill="${bottomColor}"/>
-          <path d="M41 79 L39 94 M59 79 L61 94" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M62 53 L78 46" stroke="${skin}" stroke-width="6" stroke-linecap="round"/>
-          <rect x="76" y="40" width="16" height="8" rx="3" fill="#9a3412"/>
-          <circle cx="84" cy="44" r="3" fill="#fb923c"/>
-        `;
-      } else if (state.mode === 'want_choc') {
-        bodyAndArmsSvg = `
-          <rect x="38" y="49" width="24" height="20" rx="8" fill="${topColor}"/>
-          <rect x="38" y="67" width="24" height="12" rx="5" fill="${bottomColor}"/>
-          <path d="M41 79 L39 94 M59 79 L61 94" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M62 53 L76 47" stroke="${skin}" stroke-width="6" stroke-linecap="round"/>
-          <rect x="75" y="38" width="13" height="18" rx="2" fill="#5c2c16"/>
-        `;
-      } else if (state.mode === 'want_olive') {
-        bodyAndArmsSvg = `
-          <rect x="38" y="49" width="24" height="20" rx="8" fill="${topColor}"/>
-          <rect x="38" y="67" width="24" height="12" rx="5" fill="${bottomColor}"/>
-          <path d="M41 79 L39 94 M59 79 L61 94" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M62 53 L75 48" stroke="${skin}" stroke-width="6" stroke-linecap="round"/>
-          <rect x="75" y="39" width="11" height="17" rx="3" fill="#65a30d"/>
-        `;
-      } else if (state.mode === 'cardio_offer') {
-        bodyAndArmsSvg = `
-          <rect x="38" y="49" width="24" height="20" rx="8" fill="${topColor}"/>
-          <rect x="38" y="67" width="24" height="12" rx="5" fill="${bottomColor}"/>
-          <path d="M42 79 L31 92 M58 79 L70 88" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M38 52 L24 44 M62 52 L76 58" stroke="${skin}" stroke-width="6" stroke-linecap="round"/>
-          <text x="77" y="24" font-size="12">🏃</text>
-        `;
-      } else if (pose === 0) {
-        // Pose 1: Double Biceps (with muscle boost when hitting protein 2 days)
-        bodyAndArmsSvg = `
-          <rect x="38" y="49" width="24" height="20" rx="8" fill="${topColor}"/>
-          <rect x="38" y="67" width="24" height="12" rx="5" fill="${bottomColor}"/>
-          <path d="M41 79 L39 94 M59 79 L61 94" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M38 52 L22 44 L26 28" stroke="${skin}" stroke-width="${6.5 * bicepScale}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <path d="M62 52 L78 44 L74 28" stroke="${skin}" stroke-width="${6.5 * bicepScale}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <circle cx="26" cy="27" r="4.5" fill="${skinShade}"/>
-          <circle cx="74" cy="27" r="4.5" fill="${skinShade}"/>
-        `;
-      } else if (pose === 1) {
-        // Pose 2: Deadlift / Barbell lift (inspired by image 1)
-        bodyAndArmsSvg = `
-          <path d="M44 52 L56 64" stroke="${topColor}" stroke-width="14" stroke-linecap="round"/>
-          <path d="M52 64 L42 78 L42 93 M56 64 L64 78 L64 93" stroke="${bottomColor}" stroke-width="7" stroke-linecap="round"/>
-          <path d="M48 56 L46 76" stroke="${skin}" stroke-width="6" stroke-linecap="round"/>
-          <rect x="16" y="74" width="68" height="4.5" rx="2" fill="#cbd5e1"/>
-          <circle cx="22" cy="76" r="9" fill="#1e293b" stroke="#ff6b5b" stroke-width="2"/>
-          <circle cx="78" cy="76" r="9" fill="#1e293b" stroke="#ff6b5b" stroke-width="2"/>
-        `;
-      } else {
-        // Pose 3: Squat / Press stance
-        bodyAndArmsSvg = `
-          <rect x="38" y="50" width="24" height="19" rx="8" fill="${topColor}"/>
-          <path d="M41 69 L33 81 L37 93 M59 69 L67 81 L63 93" stroke="${bottomColor}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <path d="M38 52 L26 63 L33 68" stroke="${skin}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <path d="M62 52 L74 63 L67 68" stroke="${skin}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        `;
-      }
-
-      document.getElementById('mascotSvg').innerHTML = `
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          ${bodyAndArmsSvg}
-          ${hairSvg}
-          <circle cx="50" cy="34" r="16" fill="${skin}"/>
-          ${faceDetails}
-        </svg>
-      `;
     }
 
     function cyclePose() {
-      db.poseOffset = ((db.poseOffset || 0) + 1) % 3;
+      let current = db.currentPoseIndex || 1;
+      current = (current % 3) + 1;
+      db.currentPoseIndex = current;
       saveDB();
       renderMascot();
     }
@@ -1322,262 +1252,4 @@
         aMatch ? parseFloat(aMatch[1]) : 0,
         lMatch ? parseFloat(lMatch[1]) : 0,
         pMatch ? parseFloat(pMatch[1]) : 0,
-        wMatch ? parseFloat(wMatch[1]) : 0,
-        (customName && customName.trim()) || 'Prato Analisado (Gemini)'
-      );
-      document.getElementById('geminiCodeInput').value = '';
-    }
-
-    // Calories Tab Logic
-    function getEstimatedKcalGoal() {
-      const w = Math.max(35, Number(db.profile.weight) || 70);
-      const base = db.profile.sex === 'M' ? w * 32 : w * 28;
-      if (db.profile.goal === 'bulk') return Math.round(base + 350);
-      if (db.profile.goal === 'cut') return Math.round(base - 400);
-      return Math.round(base);
-    }
-
-    function addCalorieEntry() {
-      const type = document.getElementById('kcalType').value;
-      const desc = document.getElementById('kcalDesc').value.trim() || (type === 'in' ? 'Refeição' : 'Atividade Física');
-      const amount = parseFloat(document.getElementById('kcalAmount').value);
-
-      if (!amount || amount <= 0) {
-        showToast('Informe um valor válido de kcal');
-        return;
-      }
-
-      const today = ensureToday();
-      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      today.kcalEntries.unshift({
-        id: Date.now() + Math.random(),
-        type,
-        desc,
-        amount,
-        time: timeStr
-      });
-
-      saveDB();
-      document.getElementById('kcalDesc').value = '';
-      document.getElementById('kcalAmount').value = '';
-      renderCalories();
-      showToast('Calorias salvas!');
-    }
-
-    function deleteCalorieEntry(id) {
-      const today = ensureToday();
-      today.kcalEntries = today.kcalEntries.filter(k => k.id !== id);
-      saveDB();
-      renderCalories();
-      showToast('Registro removido');
-    }
-
-    function renderCalories() {
-      const today = ensureToday();
-      const kTotals = getDayKcalTotals(today);
-      const net = kTotals.in - kTotals.out;
-      const goalKcal = getEstimatedKcalGoal();
-
-      document.getElementById('kcalInTotal').textContent = `${Math.round(kTotals.in)} kcal`;
-      document.getElementById('kcalOutTotal').textContent = `${Math.round(kTotals.out)} kcal`;
-      document.getElementById('kcalNetTotal').textContent = `${net >= 0 ? '+' : ''}${Math.round(net)} kcal`;
-
-      const goalNames = {
-        bulk: 'Ganhar Massa Muscular (superávit calórico)',
-        maintain: 'Manter Peso (saldo próximo da meta)',
-        cut: 'Emagrecer (déficit calórico)'
-      };
-      document.getElementById('kcalGoalInfo').textContent =
-        `Referência estimada para ${db.profile.weight}kg (${goalNames[db.profile.goal]}): ~${goalKcal} kcal/dia.`;
-
-      const congratsEl = document.getElementById('kcalCongratsBox');
-      let aligned = false;
-      let msg = '';
-
-      if (kTotals.in > 0) {
-        if (db.profile.goal === 'bulk' && net >= goalKcal * 0.8) {
-          aligned = true;
-          msg = '🎉 Parabéns! Seu saldo calórico está alinhado com o ganho de massa muscular!';
-        } else if (db.profile.goal === 'cut' && net <= goalKcal) {
-          aligned = true;
-          msg = '🎉 Parabéns! Você está mantendo o déficit calórico ideal para emagrecer com saúde!';
-        } else if (db.profile.goal === 'maintain' && Math.abs(net - goalKcal) <= 300) {
-          aligned = true;
-          msg = '🎉 Parabéns! Seu balanço calórico está bem equilibrado para manter o peso!';
-        }
-      }
-
-      if (aligned) {
-        congratsEl.style.display = 'block';
-        congratsEl.textContent = msg;
-      } else {
-        congratsEl.style.display = 'none';
-      }
-
-      const listEl = document.getElementById('kcalLogsList');
-      listEl.innerHTML = today.kcalEntries.length === 0
-        ? '<p style="font-size:0.8rem; color:var(--muted);">Nenhuma caloria registrada hoje.</p>'
-        : '';
-
-      today.kcalEntries.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'log-entry';
-        const badge = item.type === 'in'
-          ? `<span style="color:var(--coral); font-weight:700;">+${item.amount} kcal</span>`
-          : `<span style="color:var(--blue); font-weight:700;">-${item.amount} kcal</span>`;
-        div.innerHTML = `
-          <div>
-            <strong>${item.desc}</strong> <span style="color:var(--muted); font-size:0.72rem;">• ${item.time}</span>
-            <div class="log-meta">${item.type === 'in' ? 'Consumida' : 'Gasta'}</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            ${badge}
-            <button class="del-btn" onclick="deleteCalorieEntry(${item.id})">✕</button>
-          </div>
-        `;
-        listEl.appendChild(div);
-      });
-    }
-
-    function deleteEntry(id) {
-      const today = ensureToday();
-      today.entries = today.entries.filter(e => e.id !== id);
-      saveDB();
-      renderHome();
-      renderHistory();
-      showToast('Item removido');
-    }
-
-    function renderHistory() {
-      const metric = document.getElementById('chartMetricSelect').value;
-      const targets = calculateTargets(db.profile);
-      const chartEl = document.getElementById('weeklyChart');
-      chartEl.innerHTML = '';
-
-      const daysArr = [];
-      for (let i = 6; i >= 0; i--) {
-        const key = getDateKeyOffset(-i);
-        const parts = key.split('-');
-        const label = `${parts[2]}/${parts[1]}`;
-        const totals = getDayTotals(db.days[key]);
-
-        let val = 0;
-        if (metric === 'pct') {
-          const wR = Math.min(1, totals.water / targets.water.target);
-          const pR = Math.min(1, totals.prot / targets.prot.target);
-          const fR = Math.min(1, totals.fat / targets.fat.target);
-          val = Math.round(((wR + pR + fR) / 3) * 100);
-        } else {
-          val = totals[metric];
-        }
-        daysArr.push({ key, label, val });
-      }
-
-      const maxVal = Math.max(100, ...daysArr.map(d => d.val));
-
-      daysArr.forEach(item => {
-        const hPct = Math.max(5, Math.round((item.val / maxVal) * 100));
-        const col = document.createElement('div');
-        col.className = 'chart-col';
-        col.innerHTML = `
-          <span style="font-size:0.65rem; color:var(--muted);">${Math.round(item.val)}</span>
-          <div class="chart-bar" style="height: ${hPct}%;"></div>
-          <span class="chart-label">${item.label}</span>
-        `;
-        chartEl.appendChild(col);
-      });
-
-      const today = ensureToday();
-      document.getElementById('todayEntryCount').textContent = `${today.entries.length} itens`;
-      const logsEl = document.getElementById('todayLogsList');
-      logsEl.innerHTML = today.entries.length === 0
-        ? '<p style="font-size:0.8rem; color:var(--muted);">Nenhum registro hoje ainda.</p>'
-        : '';
-
-      today.entries.forEach(e => {
-        const div = document.createElement('div');
-        div.className = 'log-entry';
-        div.innerHTML = `
-          <div>
-            <strong>${e.name}</strong> <span style="color:var(--muted); font-size:0.72rem;">• ${e.time}</span>
-            <div class="log-meta">💧${e.water}ml | 🥩${e.prot}g | 🥑${e.fat}g | 🍬${e.sugar}g</div>
-          </div>
-          <button class="del-btn" onclick="deleteEntry(${e.id})">✕</button>
-        `;
-        logsEl.appendChild(div);
-      });
-
-      const pastEl = document.getElementById('pastDaysList');
-      const allKeys = Object.keys(db.days).sort().reverse();
-      pastEl.innerHTML = '';
-      allKeys.forEach(k => {
-        const t = getDayTotals(db.days[k]);
-        const div = document.createElement('div');
-        div.className = 'log-entry';
-        div.innerHTML = `
-          <div>
-            <strong>${k.split('-').reverse().join('/')}</strong>
-            <div class="log-meta">💧${Math.round(t.water)}ml • 🥩${Math.round(t.prot)}g • 🥑${Math.round(t.fat)}g • 🍬${Math.round(t.sugar)}g</div>
-          </div>
-          <span style="font-size:0.74rem; color:var(--coral);">${db.days[k].entries.length} reg.</span>
-        `;
-        pastEl.appendChild(div);
-      });
-    }
-
-    function renderProfile() {
-      document.getElementById('profSex').value = db.profile.sex;
-      document.getElementById('profWeight').value = db.profile.weight;
-      document.getElementById('profGoal').value = db.profile.goal;
-
-      const t = calculateTargets(db.profile);
-      document.getElementById('targetsSummary').innerHTML = `
-        💧 <strong>Água:</strong> Meta ${t.water.target}ml (Alerta acima de ${t.water.max}ml)<br/>
-        🥩 <strong>Proteínas:</strong> Meta ${t.prot.target}g (Alerta acima de ${t.prot.max}g)<br/>
-        🥑 <strong>Lipídeos:</strong> Meta ${t.fat.target}g (Alerta acima de ${t.fat.max}g)<br/>
-        🍬 <strong>Açúcar:</strong> Limite máximo de ${t.sugar.max}g/dia
-      `;
-    }
-
-    function saveProfile() {
-      db.profile.sex = document.getElementById('profSex').value;
-      db.profile.weight = parseFloat(document.getElementById('profWeight').value) || 70;
-      db.profile.goal = document.getElementById('profGoal').value;
-      saveDB();
-      renderProfile();
-      renderHome();
-      renderCalories();
-      showToast('Perfil e metas atualizados!');
-    }
-
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(`view-${tab}`).classList.add('active');
-      btn.classList.add('active');
-
-      if (tab === 'home') renderHome();
-      if (tab === 'calories') renderCalories();
-      if (tab === 'history') renderHistory();
-      if (tab === 'profile') renderProfile();
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2200);
-    }
-
-    const nowFormatted = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
-    document.getElementById('todayLabel').textContent = nowFormatted;
-    ensureToday();
-    renderHome();
-    renderCalories();
-    renderProfile();
-    setInterval(updateReminders, 60000);
-  </script>
-</body>
-</html>
-
-
+        wMatch
