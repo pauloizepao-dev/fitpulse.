@@ -1086,3 +1086,772 @@
       saveRootDB();
 
       document.getElementById('loginPassword').value = '';
+      enterApp();
+      showToast(`Bem-vindo(a), ${user.displayName}!`);
+    }
+
+    function handleRegister() {
+      const nameInput = document.getElementById('regName').value.trim();
+      const passInput = document.getElementById('regPassword').value;
+      const sex = document.getElementById('regSex').value;
+      const weight = parseFloat(document.getElementById('regWeight').value) || 75;
+      const goal = document.getElementById('regGoal').value;
+      const key = normalizeName(nameInput);
+
+      if (!nameInput || passInput.length < 3) {
+        showToast('Informe um nome e senha (mín. 3 caracteres).');
+        return;
+      }
+
+      if (rootDB.users[key]) {
+        showToast('Já existe um perfil com esse nome!');
+        return;
+      }
+
+      rootDB.users[key] = createEmptyUserData(nameInput, passInput, sex, weight, goal);
+      rootDB.activeUserKey = key;
+      saveRootDB();
+
+      document.getElementById('regName').value = '';
+      document.getElementById('regPassword').value = '';
+      enterApp();
+      showToast(`Perfil de ${nameInput} criado!`);
+    }
+
+    function logoutUser() {
+      rootDB.activeUserKey = null;
+      saveRootDB();
+      showAuthScreen();
+      showToast('Você saiu do perfil.');
+    }
+
+    function showAuthScreen() {
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'flex';
+      renderSavedProfilesChips();
+    }
+
+    function enterApp() {
+      const user = getCurrentUser();
+      if (!user) {
+        showAuthScreen();
+        return;
+      }
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      document.getElementById('activeUserBadge').textContent = user.displayName;
+      ensureToday();
+      renderHome();
+      renderProfile();
+    }
+
+    function ensureDay(key) {
+      const user = getCurrentUser();
+      if (!user) return { entries: [], kcalEntries: [] };
+      if (!user.days[key]) {
+        user.days[key] = { entries: [], kcalEntries: [] };
+        saveRootDB();
+      }
+      if (!user.days[key].kcalEntries) user.days[key].kcalEntries = [];
+      return user.days[key];
+    }
+
+    function ensureToday() {
+      return ensureDay(getTodayKey());
+    }
+
+    function calculateTargets(profile) {
+      const w = Math.max(35, Number(profile.weight) || 70);
+      const goal = profile.goal;
+
+      let waterTarget, protTarget, fatTarget;
+      const sugarLimit = 50;
+
+      if (goal === 'bulk') {
+        waterTarget = Math.round(w * 40);
+        protTarget = Math.round(w * 2.0);
+        fatTarget = Math.round(w * 1.0);
+      } else if (goal === 'cut') {
+        waterTarget = Math.round(w * 38);
+        protTarget = Math.round(w * 2.2);
+        fatTarget = Math.round(w * 0.75);
+      } else {
+        waterTarget = Math.round(w * 35);
+        protTarget = Math.round(w * 1.6);
+        fatTarget = Math.round(w * 0.9);
+      }
+
+      return {
+        water: { target: waterTarget, max: Math.round(waterTarget * 1.35), unit: 'ml', label: 'Água', icon: '💧', color: '#38bdf8' },
+        prot:  { target: protTarget,  max: Math.round(protTarget * 1.25),  unit: 'g',  label: 'Proteínas', icon: '🥩', color: '#ff6b5b' },
+        fat:   { target: fatTarget,   max: Math.round(fatTarget * 1.20),   unit: 'g',  label: 'Lipídeos', icon: '🥑', color: '#f59e0b' },
+        sugar: { target: sugarLimit,  max: sugarLimit,                     unit: 'g',  label: 'Açúcar (Máx)', icon: '🍬', color: '#a855f7', isLimit: true }
+      };
+    }
+
+    function getDayTotals(dayObj) {
+      const entries = (dayObj && dayObj.entries) || [];
+      return entries.reduce((acc, item) => {
+        acc.sugar += Number(item.sugar) || 0;
+        acc.fat += Number(item.fat) || 0;
+        acc.prot += Number(item.prot) || 0;
+        acc.water += Number(item.water) || 0;
+        return acc;
+      }, { sugar: 0, fat: 0, prot: 0, water: 0 });
+    }
+
+    function getDayKcalTotals(dayObj) {
+      const list = (dayObj && dayObj.kcalEntries) || [];
+      return list.reduce((acc, item) => {
+        if (item.type === 'in') acc.in += Number(item.amount) || 0;
+        if (item.type === 'out') acc.out += Number(item.amount) || 0;
+        return acc;
+      }, { in: 0, out: 0 });
+    }
+
+    function checkConsecutiveDays(metricKey, isExcess, threshold) {
+      const user = getCurrentUser();
+      if (!user) return 0;
+      let count = 0;
+      for (let i = 0; i < 5; i++) {
+        const k = getDateKeyOffset(-i);
+        const totals = getDayTotals(user.days[k]);
+        if (isExcess) {
+          if (totals[metricKey] > threshold) count++;
+          else break;
+        } else {
+          if (totals[metricKey] >= threshold) count++;
+          else break;
+        }
+      }
+      return count;
+    }
+
+    function getAssetPath(key) {
+      const user = getCurrentUser();
+      const sex = (user && user.profile && user.profile.sex) || 'M';
+      const isFemale = sex.toUpperCase() === 'F';
+      const prefix = isFemale ? 'mulher' : 'homem';
+      const ext = 'png';
+
+      const map = {
+        pose1: `${prefix} pose 1.${ext}`,
+        pose2: `${prefix} pose 2.${ext}`,
+        pose3: `${prefix} pose 3.${ext}`,
+        base: isFemale ? `mulher base.${ext}` : `homem corpo base.${ext}`,
+        gordo1: isFemale ? `mulher gorda 1.${ext}` : `homem gordo 1.${ext}`,
+        gordo2: isFemale ? `mulher gorda 2.${ext}` : `homem gordo 2.${ext}`,
+        forte1: `${prefix} forte 1.${ext}`,
+        forte2: `${prefix} forte 2.${ext}`,
+        forte3: `${prefix} forte 3.${ext}`,
+        sede: isFemale ? `mulher magras sede.${ext}` : `homem sede magro.${ext}`,
+        sedeGordo: isFemale ? `mulher gorda sede.${ext}` : `homem gordo sede.${ext}`,
+        carne: `${prefix} carne.${ext}`,
+        lipideos: isFemale ? `mulher oleo.${ext}` : `homem azeite.${ext}`,
+        faltaAcucar: isFemale ? `mulher açucar.${ext}` : `homem chocolate.${ext}`,
+        cardio: isFemale ? `mulher cardio.${ext}` : `homem corrida.${ext}`,
+        excesso2Dias: isFemale ? `mulher muito açucar 2 dias.${ext}` : `homem açucar 2 dias.${ext}`
+      };
+
+      const fileName = map[key] || map.pose1;
+      return `assets/${encodeURIComponent(fileName)}`;
+    }
+
+    function determineMascotState() {
+      const user = getCurrentUser();
+      const targets = calculateTargets(user.profile);
+      const todayTotals = getDayTotals(ensureToday());
+
+      const now = Date.now();
+      const waterDue = (now - (user.lastWaterTime || now)) >= (90 * 60 * 1000);
+
+      const excessSugarDays = checkConsecutiveDays('sugar', true, targets.sugar.max);
+      const excessFatDays = checkConsecutiveDays('fat', true, targets.fat.max);
+      const hitProtDays = checkConsecutiveDays('prot', false, targets.prot.target);
+
+      const overSugarToday = todayTotals.sugar > targets.sugar.max;
+      const missingProt = todayTotals.prot < targets.prot.target * 0.5;
+      const missingFat = todayTotals.fat < targets.fat.target * 0.4;
+      const missingSugar = todayTotals.sugar < 8;
+
+      if (excessSugarDays >= 2 || excessFatDays >= 2) {
+        return {
+          img: getAssetPath('excesso2Dias'),
+          tag: 'Excesso por 2 dias',
+          speech: 'Exageramos nos últimos dias! Barriguinha pesada por aqui.'
+        };
+      }
+
+      if (overSugarToday) {
+        return {
+          img: getAssetPath('cardio'),
+          tag: 'Excesso de Açúcar (Cardio)',
+          speech: 'Passamos do açúcar hoje! Bora fazer um cardio para compensar.'
+        };
+      }
+
+      if (waterDue) {
+        if (excessSugarDays > 0) {
+          return {
+            img: getAssetPath('sedeGordo'),
+            tag: 'Gordinho com sede',
+            speech: 'Tô com sede e a água tá atrasada!'
+          };
+        }
+        return {
+          img: getAssetPath('sede'),
+          tag: 'Sede',
+          speech: 'Hora de beber água! Passou do tempo do lembrete.'
+        };
+      }
+
+      if (missingProt) {
+        return {
+          img: getAssetPath('carne'),
+          tag: 'Falta de Proteína',
+          speech: 'Tá faltando proteína hoje! Que tal uma carne?'
+        };
+      }
+
+      if (missingFat) {
+        return {
+          img: getAssetPath('lipideos'),
+          tag: 'Falta de Lipídeos',
+          speech: 'Faltando gorduras boas! Lembra do azeite/óleo na refeição.'
+        };
+      }
+
+      if (missingSugar) {
+        return {
+          img: getAssetPath('faltaAcucar'),
+          tag: 'Falta de Açúcar',
+          speech: 'Quase sem açúcar hoje... Um docinho cairia bem.'
+        };
+      }
+
+      if (hitProtDays >= 3) {
+        return {
+          img: getAssetPath('forte3'),
+          tag: 'Muito Forte Nível 3',
+          speech: '3+ dias batendo a meta de proteína! Evolução máxima!'
+        };
+      }
+      if (hitProtDays === 2) {
+        return {
+          img: getAssetPath('forte2'),
+          tag: 'Forte Nível 2',
+          speech: '2 dias seguidos batendo proteína! Ficando mais forte.'
+        };
+      }
+      if (hitProtDays === 1) {
+        return {
+          img: getAssetPath('forte1'),
+          tag: 'Forte Nível 1',
+          speech: '1º dia batendo a meta de proteína! Começando a ficar fortinho.'
+        };
+      }
+
+      if (excessSugarDays === 1) {
+        return {
+          img: getAssetPath('gordo1'),
+          tag: 'Gordo Nível 1',
+          speech: 'Passou do limite de açúcar hoje... Ficou um pouco mais cheinho.'
+        };
+      }
+
+      const pIndex = user.currentPoseIndex || 1;
+      return {
+        img: getAssetPath(`pose${pIndex}`),
+        tag: `Pose ${pIndex}`,
+        speech: 'Tudo certo por aqui! Toque em mim para alternar a pose.'
+      };
+    }
+
+    function renderMascot() {
+      const state = determineMascotState();
+      const imgEl = document.getElementById('mascotImg');
+      imgEl.src = state.img;
+      imgEl.onerror = function() {
+        imgEl.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23ff6b5b"/><text x="50" y="55" font-size="20" text-anchor="middle" fill="white">💪</text></svg>';
+      };
+      document.getElementById('poseName').textContent = state.tag;
+      document.getElementById('mascotSpeech').textContent = state.speech;
+    }
+
+    function cyclePose() {
+      const user = getCurrentUser();
+      if (!user) return;
+      let current = user.currentPoseIndex || 1;
+      current = (current % 3) + 1;
+      user.currentPoseIndex = current;
+      saveRootDB();
+      renderMascot();
+    }
+
+    function renderHome() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const today = ensureToday();
+      const totals = getDayTotals(today);
+      const targets = calculateTargets(user.profile);
+
+      const goalLabels = {
+        bulk: 'Ganhar Massa Muscular',
+        maintain: 'Manter Peso & Saúde',
+        cut: 'Emagrecer com Saúde'
+      };
+      document.getElementById('goalSubtitle').textContent = `Objetivo: ${goalLabels[user.profile.goal]} (${user.profile.weight}kg)`;
+
+      const wRatio = Math.min(1, totals.water / targets.water.target);
+      const pRatio = Math.min(1, totals.prot / targets.prot.target);
+      const fRatio = Math.min(1, totals.fat / targets.fat.target);
+      const overallPct = Math.round(((wRatio + pRatio + fRatio) / 3) * 100);
+
+      document.getElementById('overallBar').style.width = `${overallPct}%`;
+      document.getElementById('overallPct').textContent = `${overallPct}% metas positivas`;
+
+      const hasAnyExcess =
+        totals.water > targets.water.max ||
+        totals.prot > targets.prot.max ||
+        totals.fat > targets.fat.max ||
+        totals.sugar > targets.sugar.max;
+
+      const statusEl = document.getElementById('overallStatus');
+      if (hasAnyExcess) {
+        statusEl.textContent = '⚠️ Excesso detectado';
+        statusEl.style.color = '#fca5a5';
+      } else if (overallPct >= 100) {
+        statusEl.textContent = '🔥 Meta batida!';
+        statusEl.style.color = '#86efac';
+      } else {
+        statusEl.textContent = 'Em progresso';
+        statusEl.style.color = 'var(--muted)';
+      }
+
+      const container = document.getElementById('nutrientBars');
+      container.innerHTML = '';
+
+      ['water', 'prot', 'fat', 'sugar'].forEach(key => {
+        const cfg = targets[key];
+        const val = Math.round(totals[key] * 10) / 10;
+        const pct = Math.min(100, Math.round((val / cfg.target) * 100));
+        const isExcess = val > cfg.max;
+        const barColor = isExcess ? 'var(--red)' : cfg.color;
+
+        let badgeHtml = '';
+        if (isExcess) {
+          badgeHtml = `<span class="badge-warn">⚠️ Passou do limite (${cfg.max}${cfg.unit})</span>`;
+        } else if (!cfg.isLimit && val >= cfg.target) {
+          badgeHtml = `<span class="badge-ok">✓ Meta batida</span>`;
+        } else if (cfg.isLimit) {
+          badgeHtml = `<span>Restam ${Math.max(0, Math.round((cfg.max - val) * 10) / 10)}${cfg.unit}</span>`;
+        } else {
+          badgeHtml = `<span>Faltam ${Math.max(0, Math.round((cfg.target - val) * 10) / 10)}${cfg.unit}</span>`;
+        }
+
+        const item = document.createElement('div');
+        item.className = `nutrient-item ${isExcess ? 'alert-excess' : ''}`;
+        item.innerHTML = `
+          <div class="nutrient-head">
+            <div class="nutrient-title">${cfg.icon} ${cfg.label}</div>
+            <div class="nutrient-values"><strong>${val}${cfg.unit}</strong> / ${cfg.target}${cfg.unit}</div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${pct}%; background-color: ${barColor};"></div>
+          </div>
+          <div class="nutrient-foot">
+            <span>Teto: ${cfg.max}${cfg.unit}</span>
+            ${badgeHtml}
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      updateReminders();
+      renderMascot();
+    }
+
+    function updateReminders() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const now = Date.now();
+      const waterInterval = 90 * 60 * 1000;
+      const protInterval = 210 * 60 * 1000;
+
+      const waterLeft = waterInterval - (now - (user.lastWaterTime || now));
+      const protLeft = protInterval - (now - (user.lastProtTime || now));
+
+      const wBox = document.getElementById('waterReminderBox');
+      const wText = document.getElementById('waterTimerText');
+      if (waterLeft <= 0) {
+        wBox.classList.add('due');
+        wText.textContent = 'Sedento! Beba água';
+      } else {
+        wBox.classList.remove('due');
+        wText.textContent = `Em ${Math.ceil(waterLeft / 60000)} min`;
+      }
+
+      const pBox = document.getElementById('protReminderBox');
+      const pText = document.getElementById('protTimerText');
+      if (protLeft <= 0) {
+        pBox.classList.add('due');
+        pText.textContent = 'Hora da proteína!';
+      } else {
+        pBox.classList.remove('due');
+        const mins = Math.ceil(protLeft / 60000);
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        pText.textContent = `Em ${h > 0 ? h + 'h' : ''}${m}m`;
+      }
+    }
+
+    function addEntry(sugar, fat, prot, water, name) {
+      const user = getCurrentUser();
+      if (!user) return;
+      const today = ensureToday();
+      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      today.entries.unshift({
+        id: Date.now() + Math.random(),
+        time: timeStr,
+        name: name || 'Refeição',
+        sugar: Number(sugar) || 0,
+        fat: Number(fat) || 0,
+        prot: Number(prot) || 0,
+        water: Number(water) || 0
+      });
+
+      if (water > 0) user.lastWaterTime = Date.now();
+      if (prot >= 10) user.lastProtTime = Date.now();
+
+      saveRootDB();
+      renderHome();
+      showToast(`+ ${name || 'Adicionado'}!`);
+    }
+
+    function quickAdd(s, f, p, w, name) {
+      addEntry(s, f, p, w, name);
+    }
+
+    function addManualEntry() {
+      const name = document.getElementById('manName').value.trim() || 'Lanche Manual';
+      const s = parseFloat(document.getElementById('manSugar').value) || 0;
+      const f = parseFloat(document.getElementById('manFat').value) || 0;
+      const p = parseFloat(document.getElementById('manProt').value) || 0;
+      const w = parseFloat(document.getElementById('manWater').value) || 0;
+
+      if (s === 0 && f === 0 && p === 0 && w === 0) {
+        showToast('Preencha algum valor!');
+        return;
+      }
+
+      addEntry(s, f, p, w, name);
+      document.getElementById('manName').value = '';
+      document.getElementById('manSugar').value = '';
+      document.getElementById('manFat').value = '';
+      document.getElementById('manProt').value = '';
+      document.getElementById('manWater').value = '';
+    }
+
+    function applyGeminiCode() {
+      const raw = document.getElementById('geminiCodeInput').value.trim();
+      if (!raw) return;
+
+      const [codePart, customName] = raw.split('|');
+      const upper = codePart.toUpperCase();
+
+      const aMatch = upper.match(/A(\d+(?:\.\d+)?)/);
+      const lMatch = upper.match(/L(\d+(?:\.\d+)?)/);
+      const pMatch = upper.match(/P(\d+(?:\.\d+)?)/);
+      const wMatch = upper.match(/W(\d+(?:\.\d+)?)/);
+
+      if (!aMatch && !lMatch && !pMatch && !wMatch) {
+        showToast('Código inválido! Use A0-L0-P0-W0');
+        return;
+      }
+
+      addEntry(
+        aMatch ? parseFloat(aMatch[1]) : 0,
+        lMatch ? parseFloat(lMatch[1]) : 0,
+        pMatch ? parseFloat(pMatch[1]) : 0,
+        wMatch ? parseFloat(wMatch[1]) : 0,
+        (customName && customName.trim()) || 'Prato Analisado (Gemini)'
+      );
+      document.getElementById('geminiCodeInput').value = '';
+    }
+
+    function getEstimatedKcalGoal() {
+      const user = getCurrentUser();
+      const w = Math.max(35, Number(user.profile.weight) || 70);
+      const base = user.profile.sex === 'M' ? w * 32 : w * 28;
+      if (user.profile.goal === 'bulk') return Math.round(base + 350);
+      if (user.profile.goal === 'cut') return Math.round(base - 400);
+      return Math.round(base);
+    }
+
+    function addCalorieEntry() {
+      const type = document.getElementById('kcalType').value;
+      const desc = document.getElementById('kcalDesc').value.trim() || (type === 'in' ? 'Refeição' : 'Cardio');
+      const amount = parseFloat(document.getElementById('kcalAmount').value);
+
+      if (!amount || amount <= 0) {
+        showToast('Informe um valor válido de kcal');
+        return;
+      }
+
+      const today = ensureToday();
+      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      today.kcalEntries.unshift({
+        id: Date.now() + Math.random(),
+        type,
+        desc,
+        amount,
+        time: timeStr
+      });
+
+      saveRootDB();
+      document.getElementById('kcalDesc').value = '';
+      document.getElementById('kcalAmount').value = '';
+      renderCalories();
+      showToast('Calorias salvas!');
+    }
+
+    function deleteCalorieEntry(id) {
+      const today = ensureToday();
+      today.kcalEntries = today.kcalEntries.filter(k => k.id !== id);
+      saveRootDB();
+      renderCalories();
+      showToast('Registro removido');
+    }
+
+    function renderCalories() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const today = ensureToday();
+      const kTotals = getDayKcalTotals(today);
+      const net = kTotals.in - kTotals.out;
+      const goalKcal = getEstimatedKcalGoal();
+
+      document.getElementById('kcalInTotal').textContent = `${Math.round(kTotals.in)} kcal`;
+      document.getElementById('kcalOutTotal').textContent = `${Math.round(kTotals.out)} kcal`;
+      document.getElementById('kcalNetTotal').textContent = `${net >= 0 ? '+' : ''}${Math.round(net)} kcal`;
+
+      const goalNames = {
+        bulk: 'Ganhar Massa Muscular (superávit)',
+        maintain: 'Manter Peso (equilíbrio)',
+        cut: 'Emagrecer (déficit)'
+      };
+      document.getElementById('kcalGoalInfo').textContent =
+        `Referência estimada para ${user.profile.weight}kg (${goalNames[user.profile.goal]}): ~${goalKcal} kcal/dia.`;
+
+      const congratsEl = document.getElementById('kcalCongratsBox');
+      let aligned = false;
+      let msg = '';
+
+      if (kTotals.in > 0) {
+        if (user.profile.goal === 'bulk' && net >= goalKcal * 0.8) {
+          aligned = true;
+          msg = '🎉 Parabéns! Seu saldo calórico está alinhado com o ganho de massa muscular!';
+        } else if (user.profile.goal === 'cut' && net <= goalKcal) {
+          aligned = true;
+          msg = '🎉 Parabéns! Você está mantendo o déficit calórico ideal para emagrecer!';
+        } else if (user.profile.goal === 'maintain' && Math.abs(net - goalKcal) <= 300) {
+          aligned = true;
+          msg = '🎉 Parabéns! Seu balanço calórico está equilibrado para manter o peso!';
+        }
+      }
+
+      if (aligned) {
+        congratsEl.style.display = 'block';
+        congratsEl.textContent = msg;
+      } else {
+        congratsEl.style.display = 'none';
+      }
+
+      const listEl = document.getElementById('kcalLogsList');
+      listEl.innerHTML = today.kcalEntries.length === 0
+        ? '<p style="font-size:0.8rem; color:var(--muted);">Nenhuma caloria registrada hoje.</p>'
+        : '';
+
+      today.kcalEntries.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        const badge = item.type === 'in'
+          ? `<span style="color:var(--coral); font-weight:700;">+${item.amount} kcal</span>`
+          : `<span style="color:var(--blue); font-weight:700;">-${item.amount} kcal</span>`;
+        div.innerHTML = `
+          <div>
+            <strong>${item.desc}</strong> <span style="color:var(--muted); font-size:0.72rem;">• ${item.time}</span>
+            <div class="log-meta">${item.type === 'in' ? 'Consumida' : 'Gasta'}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            ${badge}
+            <button class="del-btn" onclick="deleteCalorieEntry(${item.id})">✕</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function deleteEntry(id) {
+      const today = ensureToday();
+      today.entries = today.entries.filter(e => e.id !== id);
+      saveRootDB();
+      renderHome();
+      renderHistory();
+      showToast('Item removido');
+    }
+
+    function renderHistory() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const metric = document.getElementById('chartMetricSelect').value;
+      const targets = calculateTargets(user.profile);
+      const chartEl = document.getElementById('weeklyChart');
+      chartEl.innerHTML = '';
+
+      const daysArr = [];
+      for (let i = 6; i >= 0; i--) {
+        const key = getDateKeyOffset(-i);
+        const parts = key.split('-');
+        const label = `${parts[2]}/${parts[1]}`;
+        const totals = getDayTotals(user.days[key]);
+
+        let val = 0;
+        if (metric === 'pct') {
+          const wR = Math.min(1, totals.water / targets.water.target);
+          const pR = Math.min(1, totals.prot / targets.prot.target);
+          const fR = Math.min(1, totals.fat / targets.fat.target);
+          val = Math.round(((wR + pR + fR) / 3) * 100);
+        } else {
+          val = totals[metric];
+        }
+        daysArr.push({ key, label, val });
+      }
+
+      const maxVal = Math.max(100, ...daysArr.map(d => d.val));
+
+      daysArr.forEach(item => {
+        const hPct = Math.max(5, Math.round((item.val / maxVal) * 100));
+        const col = document.createElement('div');
+        col.className = 'chart-col';
+        col.innerHTML = `
+          <span style="font-size:0.65rem; color:var(--muted);">${Math.round(item.val)}</span>
+          <div class="chart-bar" style="height: ${hPct}%;"></div>
+          <span class="chart-label">${item.label}</span>
+        `;
+        chartEl.appendChild(col);
+      });
+
+      const today = ensureToday();
+      document.getElementById('todayEntryCount').textContent = `${today.entries.length} itens`;
+      const logsEl = document.getElementById('todayLogsList');
+      logsEl.innerHTML = today.entries.length === 0
+        ? '<p style="font-size:0.8rem; color:var(--muted);">Nenhum registro hoje ainda.</p>'
+        : '';
+
+      today.entries.forEach(e => {
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        div.innerHTML = `
+          <div>
+            <strong>${e.name}</strong> <span style="color:var(--muted); font-size:0.72rem;">• ${e.time}</span>
+            <div class="log-meta">💧${e.water}ml | 🥩${e.prot}g | 🥑${e.fat}g | 🍬${e.sugar}g</div>
+          </div>
+          <button class="del-btn" onclick="deleteEntry(${e.id})">✕</button>
+        `;
+        logsEl.appendChild(div);
+      });
+
+      const pastEl = document.getElementById('pastDaysList');
+      const keys = Object.keys(user.days).sort().reverse();
+      pastEl.innerHTML = keys.length === 0
+        ? '<p style="font-size:0.8rem; color:var(--muted);">Sem dias registrados ainda.</p>'
+        : '';
+
+      keys.forEach(k => {
+        const t = getDayTotals(user.days[k]);
+        const kcalT = getDayKcalTotals(user.days[k]);
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        div.innerHTML = `
+          <div>
+            <strong>${k}</strong>
+            <div class="log-meta">💧${Math.round(t.water)}ml • 🥩${Math.round(t.prot)}g • 🥑${Math.round(t.fat)}g • 🍬${Math.round(t.sugar)}g • 🔥${Math.round(kcalT.in - kcalT.out)} kcal</div>
+          </div>
+        `;
+        pastEl.appendChild(div);
+      });
+    }
+
+    function renderProfile() {
+      const user = getCurrentUser();
+      if (!user) return;
+      document.getElementById('profileOwnerLabel').textContent = user.displayName;
+      document.getElementById('profSex').value = user.profile.sex || 'M';
+      document.getElementById('profWeight').value = user.profile.weight || 75;
+      document.getElementById('profGoal').value = user.profile.goal || 'bulk';
+
+      const targets = calculateTargets(user.profile);
+      document.getElementById('targetsSummary').innerHTML = `
+        💧 <strong>Água:</strong> meta ${targets.water.target}ml (teto ${targets.water.max}ml)<br/>
+        🥩 <strong>Proteínas:</strong> meta ${targets.prot.target}g (teto ${targets.prot.max}g)<br/>
+        🥑 <strong>Lipídeos:</strong> meta ${targets.fat.target}g (teto ${targets.fat.max}g)<br/>
+        🍬 <strong>Açúcar:</strong> limite máximo ${targets.sugar.max}g/dia
+      `;
+    }
+
+    function saveProfile() {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.profile = {
+        sex: document.getElementById('profSex').value,
+        weight: Math.max(35, parseFloat(document.getElementById('profWeight').value) || 75),
+        goal: document.getElementById('profGoal').value
+      };
+      saveRootDB();
+      renderHome();
+      renderProfile();
+      showToast('Perfil e metas atualizados!');
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${tabName}`).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      if (tabName === 'home') renderHome();
+      if (tabName === 'calories') renderCalories();
+      if (tabName === 'history') renderHistory();
+      if (tabName === 'profile') renderProfile();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function init() {
+      const now = new Date();
+      const opts = { weekday: 'short', day: '2-digit', month: 'short' };
+      document.getElementById('todayLabel').textContent = now.toLocaleDateString('pt-BR', opts);
+
+      const user = getCurrentUser();
+      if (user) {
+        user.currentPoseIndex = Math.floor(Math.random() * 3) + 1;
+        saveRootDB();
+        enterApp();
+      } else {
+        showAuthScreen();
+      }
+
+      setInterval(updateReminders, 30000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
