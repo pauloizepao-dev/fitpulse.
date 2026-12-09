@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FitPulse" />
   <title>FitPulse — Saúde, Macros & Calorias</title>
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FitPulse%22%2C%22short_name%22%3A%22FitPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23ff6b5b%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2768%27%20font-size%3D%2755%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3E%F0%9F%92%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FitPulse%22%2C%22short_name%22%3A%22FitPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23ff6b5b%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2768%27%20font-size%3D%2755%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3E%F0%9F%92%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
   <style>
     :root {
       --bg: #0f1115;
@@ -149,6 +149,45 @@
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
+    }
+
+    .daily-report-card {
+      background: linear-gradient(145deg, rgba(34, 197, 94, 0.14), rgba(24, 27, 34, 0.96));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .report-stat {
+      background: rgba(15, 17, 21, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+
+    .report-stat small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .report-stat strong {
+      font-size: 0.9rem;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .report-stat span {
+      font-size: 0.68rem;
+      color: var(--muted);
     }
 
     .hero-grid {
@@ -372,6 +411,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .code-input-row {
@@ -470,9 +510,9 @@
 
     .kcal-summary {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .kcal-box {
@@ -491,7 +531,29 @@
     }
 
     .kcal-box strong {
-      font-size: 1rem;
+      font-size: 0.98rem;
+    }
+
+    .basal-banner {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .calc-preview {
+      background: var(--bg);
+      border: 1px dashed var(--coral);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .congrats-banner {
@@ -657,7 +719,6 @@
           <button id="tabRegisterBtn" class="auth-tab-btn" onclick="switchAuthTab('register')">Criar Perfil</button>
         </div>
 
-        <!-- FORMULÁRIO DE LOGIN -->
         <div id="loginForm">
           <div style="margin-bottom: 10px;">
             <label class="field-label">Nome do Perfil</label>
@@ -675,7 +736,6 @@
           </div>
         </div>
 
-        <!-- FORMULÁRIO DE CRIAÇÃO DE PERFIL -->
         <div id="registerForm" style="display: none;">
           <div style="margin-bottom: 10px;">
             <label class="field-label">Nome</label>
@@ -695,6 +755,10 @@
           <div style="margin-bottom: 10px;">
             <label class="field-label">Peso Atual (kg)</label>
             <input type="number" id="regWeight" value="75" min="35" max="250" step="0.5" />
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label class="field-label">Consumo Basal Estimado (kcal/dia)</label>
+            <input type="number" id="regBasal" value="1800" min="800" max="6000" step="10" />
           </div>
           <div style="margin-bottom: 14px;">
             <label class="field-label">Objetivo Principal</label>
@@ -721,6 +785,17 @@
           <button class="btn-switch-user" onclick="logoutUser()">Trocar</button>
         </div>
       </header>
+
+      <!-- RELATÓRIO DE PARABÉNS DO DIA ANTERIOR -->
+      <div id="morningReportCard" class="daily-report-card" style="display: none;">
+        <div class="section-title" style="margin-bottom: 4px;">
+          <span>🎉 Parabéns pelo dia anterior!</span>
+          <button class="btn-mini" onclick="dismissMorningReport()">Fechar</button>
+        </div>
+        <p id="reportDateSub" style="font-size: 0.75rem; color: var(--muted);"></p>
+        <div id="reportComparisonText" style="font-size: 0.8rem; line-height: 1.4; margin-top: 6px;"></div>
+        <div class="report-grid" id="reportStatsGrid"></div>
+      </div>
 
       <!-- VIEW 1: HOJE -->
       <section id="view-home" class="view active">
@@ -820,32 +895,81 @@
       <!-- VIEW 2: CALORIAS -->
       <section id="view-calories" class="view">
         <div class="card">
-          <div class="section-title"><span>🔥 Balanço Calórico do Dia</span></div>
+          <div class="section-title">
+            <span>🔥 Balanço Calórico & Basal</span>
+            <button class="btn-mini" onclick="openYesterdayReport()">Resumo Ontem</button>
+          </div>
+
           <div class="kcal-summary">
             <div class="kcal-box">
               <small>Consumidas</small>
               <strong id="kcalInTotal" style="color: var(--coral);">0 kcal</strong>
             </div>
             <div class="kcal-box">
-              <small>Gastas</small>
+              <small>Gasto Atividade</small>
               <strong id="kcalOutTotal" style="color: var(--blue);">0 kcal</strong>
             </div>
             <div class="kcal-box">
-              <small>Saldo Líquido</small>
-              <strong id="kcalNetTotal">0 kcal</strong>
+              <small>Consumo Basal</small>
+              <strong id="kcalBasalTotal" style="color: var(--yellow);">0 kcal</strong>
+            </div>
+            <div class="kcal-box">
+              <small>Restante / Saldo vs Basal</small>
+              <strong id="kcalBasalDiff">0 kcal</strong>
             </div>
           </div>
+
+          <div id="kcalBasalBanner" class="basal-banner"></div>
           <div id="kcalCongratsBox" class="congrats-banner" style="display:none;"></div>
-          <p id="kcalGoalInfo" style="font-size:0.78rem; color:var(--muted); line-height:1.4;"></p>
+
+          <div style="margin-top: 8px;">
+            <label class="field-label">Ajustar Consumo Basal Diário (kcal)</label>
+            <div class="code-input-row">
+              <input type="number" id="quickBasalInput" min="800" max="6000" step="10" placeholder="Ex: 1850" />
+              <button class="btn-mini" style="padding: 10px 14px;" onclick="updateBasalFromCaloriesTab()">Salvar Basal</button>
+            </div>
+          </div>
         </div>
 
+        <!-- CALCULADORA DE ATIVIDADE FÍSICA -->
         <div class="card">
-          <div class="section-title"><span>➕ Adicionar Calorias</span></div>
+          <div class="section-title"><span>🏋️ Calculadora de Atividade Física</span></div>
+          <div class="manual-grid" style="margin-bottom: 10px;">
+            <div>
+              <label class="field-label">Modalidade</label>
+              <select id="actType" onchange="previewActivityKcal()">
+                <option value="strength">💪 Treino de Força</option>
+                <option value="cardio">🏃 Cardio</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Intensidade</label>
+              <select id="actIntensity" onchange="previewActivityKcal()">
+                <option value="light">Leve</option>
+                <option value="moderate" selected>Moderada</option>
+                <option value="intense">Intensa</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label class="field-label">Tempo de duração (minutos)</label>
+            <input type="number" id="actMinutes" value="45" min="1" max="600" step="1" oninput="previewActivityKcal()" />
+          </div>
+          <div class="calc-preview">
+            <span style="color: var(--muted);">Gasto estimado:</span>
+            <strong id="actEstimatedOut" style="color: var(--blue);">0 kcal</strong>
+          </div>
+          <button class="btn-primary" style="width: 100%;" onclick="logCalculatedActivity()">Calcular e Registrar Gasto</button>
+        </div>
+
+        <!-- REGISTRO MANUAL DE CALORIAS -->
+        <div class="card">
+          <div class="section-title"><span>➕ Adicionar Calorias Manualmente</span></div>
           <div style="margin-bottom: 10px;">
             <label class="field-label">Tipo de Registro</label>
             <select id="kcalType">
               <option value="in">🍽️ Calorias Consumidas (Refeição / Lanche)</option>
-              <option value="out">🏃 Calorias Gastas (Cardio / Musculação)</option>
+              <option value="out">🔥 Calorias Gastas (Extra / Atividade)</option>
             </select>
           </div>
           <div style="margin-bottom: 10px;">
@@ -916,6 +1040,11 @@
             <input type="number" id="profWeight" value="75" min="35" max="250" step="0.5" />
           </div>
 
+          <div style="margin-bottom: 12px;">
+            <label class="field-label">Consumo Basal Diário (kcal)</label>
+            <input type="number" id="profBasal" value="1800" min="800" max="6000" step="10" />
+          </div>
+
           <div style="margin-bottom: 14px;">
             <label class="field-label">Objetivo Principal</label>
             <select id="profGoal">
@@ -925,13 +1054,38 @@
             </select>
           </div>
 
-          <button class="btn-primary" style="width: 100%; margin-bottom: 8px;" onclick="saveProfile()">Salvar e Recalcular Metas</button>
+          <button class="btn-primary" style="width: 100%; margin-bottom: 8px;" onclick="saveProfile()">Salvar Perfil</button>
           <button class="btn-secondary" onclick="logoutUser()">Sair / Trocar de Membro da Família</button>
         </div>
 
         <div class="card">
-          <div class="section-title"><span>🎯 Suas Metas & Limites Atuais</span></div>
-          <div id="targetsSummary" style="font-size: 0.84rem; line-height: 1.7; color: var(--muted);"></div>
+          <div class="section-title">
+            <span>🎯 Limites & Metas Personalizados</span>
+            <button class="btn-mini" onclick="resetCustomTargetsToAuto()">Auto por Peso</button>
+          </div>
+          <p style="font-size: 0.76rem; color: var(--muted); margin-bottom: 10px; line-height: 1.35;">
+            Ajuste os valores manualmente se quiser definir limites próprios de água, proteína, lipídeos ou açúcar.
+          </p>
+          <div class="manual-grid" style="margin-bottom: 12px;">
+            <div>
+              <label class="field-label">Meta Água (ml)</label>
+              <input type="number" id="customWaterTarget" min="500" max="15000" step="50" />
+            </div>
+            <div>
+              <label class="field-label">Meta Proteína (g)</label>
+              <input type="number" id="customProtTarget" min="10" max="600" step="1" />
+            </div>
+            <div>
+              <label class="field-label">Meta Lipídeos (g)</label>
+              <input type="number" id="customFatTarget" min="10" max="350" step="1" />
+            </div>
+            <div>
+              <label class="field-label">Teto Açúcar (g)</label>
+              <input type="number" id="customSugarMax" min="5" max="300" step="1" />
+            </div>
+          </div>
+          <button class="btn-primary" style="width: 100%;" onclick="saveCustomTargets()">Salvar Limites Personalizados</button>
+          <div id="targetsSummary" style="font-size: 0.82rem; line-height: 1.65; color: var(--muted); margin-top: 12px;"></div>
         </div>
       </section>
 
@@ -987,20 +1141,37 @@
       return String(hash);
     }
 
-    function createEmptyUserData(name, password, sex, weight, goal) {
-      return {
+    function migrateUserObject(u) {
+      if (!u.profile) u.profile = { sex: 'M', weight: 75, goal: 'bulk' };
+      if (!u.profile.basalKcal) {
+        const w = Math.max(35, Number(u.profile.weight) || 75);
+        u.profile.basalKcal = Math.round(u.profile.sex === 'F' ? w * 21 : w * 24);
+      }
+      if (!u.customTargets) u.customTargets = null;
+      if (!u.days) u.days = {};
+      if (!u.lastReportShownForDate) u.lastReportShownForDate = null;
+      if (!u.dismissedReportDate) u.dismissedReportDate = null;
+      return u;
+    }
+
+    function createEmptyUserData(name, password, sex, weight, goal, basalKcal) {
+      const w = Math.max(35, Number(weight) || 75);
+      const defaultBasal = Math.round(sex === 'F' ? w * 21 : w * 24);
+      return migrateUserObject({
         displayName: name.trim(),
         passwordHash: simpleHash(password),
         profile: {
           sex: sex || 'M',
-          weight: Math.max(35, Number(weight) || 75),
-          goal: goal || 'bulk'
+          weight: w,
+          goal: goal || 'bulk',
+          basalKcal: Math.max(800, Number(basalKcal) || defaultBasal)
         },
+        customTargets: null,
         days: {},
         lastWaterTime: Date.now(),
         lastProtTime: Date.now(),
         currentPoseIndex: Math.floor(Math.random() * 3) + 1
-      };
+      });
     }
 
     function loadRootDB() {
@@ -1008,8 +1179,12 @@
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
+          const users = parsed.users || {};
+          Object.keys(users).forEach(k => {
+            users[k] = migrateUserObject(users[k]);
+          });
           return {
-            users: parsed.users || {},
+            users,
             activeUserKey: parsed.activeUserKey || null
           };
         } catch (e) {}
@@ -1025,7 +1200,7 @@
 
     function getCurrentUser() {
       if (!rootDB.activeUserKey || !rootDB.users[rootDB.activeUserKey]) return null;
-      return rootDB.users[rootDB.activeUserKey];
+      return migrateUserObject(rootDB.users[rootDB.activeUserKey]);
     }
 
     function switchAuthTab(mode) {
@@ -1095,6 +1270,7 @@
       const passInput = document.getElementById('regPassword').value;
       const sex = document.getElementById('regSex').value;
       const weight = parseFloat(document.getElementById('regWeight').value) || 75;
+      const basal = parseFloat(document.getElementById('regBasal').value) || 1800;
       const goal = document.getElementById('regGoal').value;
       const key = normalizeName(nameInput);
 
@@ -1108,7 +1284,7 @@
         return;
       }
 
-      rootDB.users[key] = createEmptyUserData(nameInput, passInput, sex, weight, goal);
+      rootDB.users[key] = createEmptyUserData(nameInput, passInput, sex, weight, goal, basal);
       rootDB.activeUserKey = key;
       saveRootDB();
 
@@ -1141,6 +1317,7 @@
       document.getElementById('mainApp').style.display = 'block';
       document.getElementById('activeUserBadge').textContent = user.displayName;
       ensureToday();
+      evaluateNewDayReport(false);
       renderHome();
       renderProfile();
     }
@@ -1160,7 +1337,7 @@
       return ensureDay(getTodayKey());
     }
 
-    function calculateTargets(profile) {
+    function calculateTargets(profile, customTargets = null) {
       const w = Math.max(35, Number(profile.weight) || 70);
       const goal = profile.goal;
 
@@ -1181,11 +1358,22 @@
         fatTarget = Math.round(w * 0.9);
       }
 
+      if (customTargets) {
+        if (customTargets.waterTarget) waterTarget = Math.max(500, Number(customTargets.waterTarget));
+        if (customTargets.protTarget) protTarget = Math.max(10, Number(customTargets.protTarget));
+        if (customTargets.fatTarget) fatTarget = Math.max(10, Number(customTargets.fatTarget));
+        if (customTargets.sugarMax) waterTarget;
+      }
+
+      const finalSugarMax = (customTargets && customTargets.sugarMax)
+        ? Math.max(5, Number(customTargets.sugarMax))
+        : sugarLimit;
+
       return {
         water: { target: waterTarget, max: Math.round(waterTarget * 1.35), unit: 'ml', label: 'Água', icon: '💧', color: '#38bdf8' },
         prot:  { target: protTarget,  max: Math.round(protTarget * 1.25),  unit: 'g',  label: 'Proteínas', icon: '🥩', color: '#ff6b5b' },
         fat:   { target: fatTarget,   max: Math.round(fatTarget * 1.20),   unit: 'g',  label: 'Lipídeos', icon: '🥑', color: '#f59e0b' },
-        sugar: { target: sugarLimit,  max: sugarLimit,                     unit: 'g',  label: 'Açúcar (Máx)', icon: '🍬', color: '#a855f7', isLimit: true }
+        sugar: { target: finalSugarMax, max: finalSugarMax,                unit: 'g',  label: 'Açúcar (Máx)', icon: '🍬', color: '#a855f7', isLimit: true }
       };
     }
 
@@ -1259,7 +1447,7 @@
 
     function determineMascotState() {
       const user = getCurrentUser();
-      const targets = calculateTargets(user.profile);
+      const targets = calculateTargets(user.profile, user.customTargets);
       const todayTotals = getDayTotals(ensureToday());
 
       const now = Date.now();
@@ -1393,7 +1581,7 @@
       if (!user) return;
       const today = ensureToday();
       const totals = getDayTotals(today);
-      const targets = calculateTargets(user.profile);
+      const targets = calculateTargets(user.profile, user.customTargets);
 
       const goalLabels = {
         bulk: 'Ganhar Massa Muscular',
@@ -1579,18 +1767,75 @@
       document.getElementById('geminiCodeInput').value = '';
     }
 
-    function getEstimatedKcalGoal() {
+    function estimateActivityKcal(type, intensity, minutes, weightKg) {
+      const mins = Math.max(1, Number(minutes) || 0);
+      const w = Math.max(35, Number(weightKg) || 75);
+      // Valores MET aproximados para força e cardio
+      const metTable = {
+        strength: { light: 3.5, moderate: 5.0, intense: 6.5 },
+        cardio:   { light: 5.0, moderate: 7.5, intense: 10.0 }
+      };
+      const met = (metTable[type] && metTable[type][intensity]) || 5.0;
+      return Math.round((met * w * (mins / 60)));
+    }
+
+    function previewActivityKcal() {
       const user = getCurrentUser();
-      const w = Math.max(35, Number(user.profile.weight) || 70);
-      const base = user.profile.sex === 'M' ? w * 32 : w * 28;
-      if (user.profile.goal === 'bulk') return Math.round(base + 350);
-      if (user.profile.goal === 'cut') return Math.round(base - 400);
-      return Math.round(base);
+      if (!user) return;
+      const type = document.getElementById('actType').value;
+      const intensity = document.getElementById('actIntensity').value;
+      const mins = parseFloat(document.getElementById('actMinutes').value) || 0;
+      const kcal = estimateActivityKcal(type, intensity, mins, user.profile.weight);
+      document.getElementById('actEstimatedOut').textContent = `${kcal} kcal`;
+    }
+
+    function logCalculatedActivity() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const type = document.getElementById('actType').value;
+      const intensity = document.getElementById('actIntensity').value;
+      const mins = parseFloat(document.getElementById('actMinutes').value) || 0;
+      if (mins <= 0) {
+        showToast('Informe o tempo em minutos!');
+        return;
+      }
+      const kcal = estimateActivityKcal(type, intensity, mins, user.profile.weight);
+      const labelType = type === 'strength' ? 'Treino de Força' : 'Cardio';
+      const labelInt = { light: 'Leve', moderate: 'Moderada', intense: 'Intensa' }[intensity];
+
+      const today = ensureToday();
+      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      today.kcalEntries.unshift({
+        id: Date.now() + Math.random(),
+        type: 'out',
+        desc: `${labelType} (${labelInt}, ${mins}min)`,
+        amount: kcal,
+        time: timeStr
+      });
+
+      saveRootDB();
+      renderCalories();
+      showToast(`Gasto de ${kcal} kcal registrado!`);
+    }
+
+    function updateBasalFromCaloriesTab() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const val = parseFloat(document.getElementById('quickBasalInput').value);
+      if (!val || val < 800 || val > 6000) {
+        showToast('Informe um basal entre 800 e 6000 kcal');
+        return;
+      }
+      user.profile.basalKcal = Math.round(val);
+      saveRootDB();
+      renderCalories();
+      renderProfile();
+      showToast('Consumo basal atualizado!');
     }
 
     function addCalorieEntry() {
       const type = document.getElementById('kcalType').value;
-      const desc = document.getElementById('kcalDesc').value.trim() || (type === 'in' ? 'Refeição' : 'Cardio');
+      const desc = document.getElementById('kcalDesc').value.trim() || (type === 'in' ? 'Refeição' : 'Atividade');
       const amount = parseFloat(document.getElementById('kcalAmount').value);
 
       if (!amount || amount <= 0) {
@@ -1628,35 +1873,45 @@
       if (!user) return;
       const today = ensureToday();
       const kTotals = getDayKcalTotals(today);
-      const net = kTotals.in - kTotals.out;
-      const goalKcal = getEstimatedKcalGoal();
+      const basal = Number(user.profile.basalKcal) || 1800;
 
+      document.getElementById('quickBasalInput').value = basal;
       document.getElementById('kcalInTotal').textContent = `${Math.round(kTotals.in)} kcal`;
       document.getElementById('kcalOutTotal').textContent = `${Math.round(kTotals.out)} kcal`;
-      document.getElementById('kcalNetTotal').textContent = `${net >= 0 ? '+' : ''}${Math.round(net)} kcal`;
+      document.getElementById('kcalBasalTotal').textContent = `${Math.round(basal)} kcal`;
 
-      const goalNames = {
-        bulk: 'Ganhar Massa Muscular (superávit)',
-        maintain: 'Manter Peso (equilíbrio)',
-        cut: 'Emagrecer (déficit)'
-      };
-      document.getElementById('kcalGoalInfo').textContent =
-        `Referência estimada para ${user.profile.weight}kg (${goalNames[user.profile.goal]}): ~${goalKcal} kcal/dia.`;
+      // Subtrai o consumo basal pelas calorias consumidas (considerando também gasto extra se houver)
+      const remainingBasal = basal - kTotals.in;
+      const netVsTotalBurn = kTotals.in - (basal + kTotals.out);
+
+      const diffEl = document.getElementById('kcalBasalDiff');
+      const bannerEl = document.getElementById('kcalBasalBanner');
+
+      if (remainingBasal >= 0) {
+        diffEl.textContent = `${Math.round(remainingBasal)} kcal restantes`;
+        diffEl.style.color = 'var(--green)';
+        bannerEl.innerHTML = `Você consumiu <strong>${Math.round(kTotals.in)} kcal</strong> de um basal de <strong>${Math.round(basal)} kcal</strong>. Ainda restam <strong>${Math.round(remainingBasal)} kcal</strong> para atingir seu consumo basal (saldo líquido total: <strong>${netVsTotalBurn >= 0 ? '+' : ''}${Math.round(netVsTotalBurn)} kcal</strong>).`;
+      } else {
+        const above = Math.abs(Math.round(remainingBasal));
+        diffEl.textContent = `+${above} kcal acima do basal`;
+        diffEl.style.color = 'var(--coral)';
+        bannerEl.innerHTML = `Você consumiu <strong>${Math.round(kTotals.in)} kcal</strong>, ficando <strong>${above} kcal acima</strong> do seu basal de <strong>${Math.round(basal)} kcal</strong> (saldo líquido contando ${Math.round(kTotals.out)} kcal de atividade: <strong>${netVsTotalBurn >= 0 ? '+' : ''}${Math.round(netVsTotalBurn)} kcal</strong>).`;
+      }
 
       const congratsEl = document.getElementById('kcalCongratsBox');
       let aligned = false;
       let msg = '';
 
       if (kTotals.in > 0) {
-        if (user.profile.goal === 'bulk' && net >= goalKcal * 0.8) {
+        if (user.profile.goal === 'bulk' && netVsTotalBurn >= 200) {
           aligned = true;
-          msg = '🎉 Parabéns! Seu saldo calórico está alinhado com o ganho de massa muscular!';
-        } else if (user.profile.goal === 'cut' && net <= goalKcal) {
+          msg = '🎉 Parabéns! Superávit calórico alinhado com o ganho de massa muscular!';
+        } else if (user.profile.goal === 'cut' && netVsTotalBurn <= -250) {
           aligned = true;
-          msg = '🎉 Parabéns! Você está mantendo o déficit calórico ideal para emagrecer!';
-        } else if (user.profile.goal === 'maintain' && Math.abs(net - goalKcal) <= 300) {
+          msg = '🎉 Parabéns! Déficit calórico consistente para emagrecimento!';
+        } else if (user.profile.goal === 'maintain' && Math.abs(netVsTotalBurn) <= 250) {
           aligned = true;
-          msg = '🎉 Parabéns! Seu balanço calórico está equilibrado para manter o peso!';
+          msg = '🎉 Parabéns! Balanço calórico próximo ao equilíbrio de manutenção!';
         }
       }
 
@@ -1666,6 +1921,8 @@
       } else {
         congratsEl.style.display = 'none';
       }
+
+      previewActivityKcal();
 
       const listEl = document.getElementById('kcalLogsList');
       listEl.innerHTML = today.kcalEntries.length === 0
@@ -1692,6 +1949,109 @@
       });
     }
 
+    function buildDaySummary(dateKey) {
+      const user = getCurrentUser();
+      const dayObj = (user && user.days && user.days[dateKey]) || { entries: [], kcalEntries: [] };
+      const m = getDayTotals(dayObj);
+      const k = getDayKcalTotals(dayObj);
+      const basal = Number((user && user.profile && user.profile.basalKcal) || 1800);
+      const netVsBasal = k.in - (basal + k.out);
+      const hasData = (dayObj.entries && dayObj.entries.length > 0) || (dayObj.kcalEntries && dayObj.kcalEntries.length > 0);
+      return { dateKey, hasData, water: m.water, prot: m.prot, fat: m.fat, sugar: m.sugar, kcalIn: k.in, kcalOut: k.out, netVsBasal };
+    }
+
+    function formatDelta(diff, unit = '', decimals = 0) {
+      const rounded = decimals > 0 ? Number(diff.toFixed(decimals)) : Math.round(diff);
+      if (rounded > 0) return `+${rounded}${unit}`;
+      if (rounded < 0) return `${rounded}${unit}`;
+      return `0${unit}`;
+    }
+
+    function evaluateNewDayReport(forceShow = false) {
+      const user = getCurrentUser();
+      if (!user) return;
+      const todayKey = getTodayKey();
+      const yesterdayKey = getDateKeyOffset(-1);
+      const twoDaysAgoKey = getDateKeyOffset(-2);
+
+      const ySummary = buildDaySummary(yesterdayKey);
+      if (!ySummary.hasData && !forceShow) {
+        document.getElementById('morningReportCard').style.display = 'none';
+        return;
+      }
+
+      if (!forceShow && user.dismissedReportDate === todayKey) {
+        document.getElementById('morningReportCard').style.display = 'none';
+        return;
+      }
+
+      const prevDaySummary = buildDaySummary(twoDaysAgoKey);
+
+      // Média dos 7 dias anteriores ao dia de ontem (offsets -8 a -2)
+      let weekSum = { kcalIn: 0, prot: 0, water: 0, sugar: 0, daysCount: 0 };
+      for (let i = 2; i <= 8; i++) {
+        const s = buildDaySummary(getDateKeyOffset(-i));
+        if (s.hasData) {
+          weekSum.kcalIn += s.kcalIn;
+          weekSum.prot += s.prot;
+          weekSum.water += s.water;
+          weekSum.sugar += s.sugar;
+          weekSum.daysCount++;
+        }
+      }
+      const divisor = Math.max(1, weekSum.daysCount);
+      const weekAvg = {
+        kcalIn: weekSum.kcalIn / divisor,
+        prot: weekSum.prot / divisor,
+        water: weekSum.water / divisor,
+        sugar: weekSum.sugar / divisor
+      };
+
+      document.getElementById('reportDateSub').textContent = `Referente a ${yesterdayKey} vs ${twoDaysAgoKey} e média semanal`;
+      document.getElementById('reportComparisonText').innerHTML =
+        `Parabéns por mais um ciclo concluído, <strong>${user.displayName}</strong>! Saldo vs basal ontem: <strong>${ySummary.netVsBasal >= 0 ? '+' : ''}${Math.round(ySummary.netVsBasal)} kcal</strong>.`;
+
+      const statsGrid = document.getElementById('reportStatsGrid');
+      statsGrid.innerHTML = `
+        <div class="report-stat">
+          <small>Calorias Consumidas</small>
+          <strong>${Math.round(ySummary.kcalIn)} kcal</strong>
+          <span>vs dia ant: ${formatDelta(ySummary.kcalIn - prevDaySummary.kcalIn, ' kcal')} • sem: ${formatDelta(ySummary.kcalIn - weekAvg.kcalIn, ' kcal')}</span>
+        </div>
+        <div class="report-stat">
+          <small>Proteínas</small>
+          <strong>${Math.round(ySummary.prot * 10) / 10} g</strong>
+          <span>vs dia ant: ${formatDelta(ySummary.prot - prevDaySummary.prot, 'g', 1)} • sem: ${formatDelta(ySummary.prot - weekAvg.prot, 'g', 1)}</span>
+        </div>
+        <div class="report-stat">
+          <small>Água</small>
+          <strong>${Math.round(ySummary.water)} ml</strong>
+          <span>vs dia ant: ${formatDelta(ySummary.water - prevDaySummary.water, 'ml')} • sem: ${formatDelta(ySummary.water - weekAvg.water, 'ml')}</span>
+        </div>
+        <div class="report-stat">
+          <small>Açúcar</small>
+          <strong>${Math.round(ySummary.sugar * 10) / 10} g</strong>
+          <span>vs dia ant: ${formatDelta(ySummary.sugar - prevDaySummary.sugar, 'g', 1)} • sem: ${formatDelta(ySummary.sugar - weekAvg.sugar, 'g', 1)}</span>
+        </div>
+      `;
+
+      document.getElementById('morningReportCard').style.display = 'block';
+    }
+
+    function dismissMorningReport() {
+      const user = getCurrentUser();
+      if (user) {
+        user.dismissedReportDate = getTodayKey();
+        saveRootDB();
+      }
+      document.getElementById('morningReportCard').style.display = 'none';
+    }
+
+    function openYesterdayReport() {
+      switchTab('home', document.querySelector('.nav-btn'));
+      evaluateNewDayReport(true);
+    }
+
     function deleteEntry(id) {
       const today = ensureToday();
       today.entries = today.entries.filter(e => e.id !== id);
@@ -1705,7 +2065,7 @@
       const user = getCurrentUser();
       if (!user) return;
       const metric = document.getElementById('chartMetricSelect').value;
-      const targets = calculateTargets(user.profile);
+      const targets = calculateTargets(user.profile, user.customTargets);
       const chartEl = document.getElementById('weeklyChart');
       chartEl.innerHTML = '';
 
@@ -1789,10 +2149,18 @@
       document.getElementById('profileOwnerLabel').textContent = user.displayName;
       document.getElementById('profSex').value = user.profile.sex || 'M';
       document.getElementById('profWeight').value = user.profile.weight || 75;
+      document.getElementById('profBasal').value = user.profile.basalKcal || 1800;
       document.getElementById('profGoal').value = user.profile.goal || 'bulk';
 
-      const targets = calculateTargets(user.profile);
+      const targets = calculateTargets(user.profile, user.customTargets);
+      document.getElementById('customWaterTarget').value = targets.water.target;
+      document.getElementById('customProtTarget').value = targets.prot.target;
+      document.getElementById('customFatTarget').value = targets.fat.target;
+      document.getElementById('customSugarMax').value = targets.sugar.max;
+
+      const modeLabel = user.customTargets ? 'Personalizado' : 'Automático por peso/objetivo';
       document.getElementById('targetsSummary').innerHTML = `
+        <strong>Modo atual:</strong> ${modeLabel} • <strong>Basal:</strong> ${Math.round(user.profile.basalKcal)} kcal/dia<br/>
         💧 <strong>Água:</strong> meta ${targets.water.target}ml (teto ${targets.water.max}ml)<br/>
         🥩 <strong>Proteínas:</strong> meta ${targets.prot.target}g (teto ${targets.prot.max}g)<br/>
         🥑 <strong>Lipídeos:</strong> meta ${targets.fat.target}g (teto ${targets.fat.max}g)<br/>
@@ -1803,15 +2171,46 @@
     function saveProfile() {
       const user = getCurrentUser();
       if (!user) return;
+      const newWeight = Math.max(35, parseFloat(document.getElementById('profWeight').value) || 75);
+      const newSex = document.getElementById('profSex').value;
+      const defaultBasal = Math.round(newSex === 'F' ? newWeight * 21 : newWeight * 24);
+      const newBasal = Math.max(800, parseFloat(document.getElementById('profBasal').value) || defaultBasal);
+
       user.profile = {
-        sex: document.getElementById('profSex').value,
-        weight: Math.max(35, parseFloat(document.getElementById('profWeight').value) || 75),
+        sex: newSex,
+        weight: newWeight,
+        basalKcal: newBasal,
         goal: document.getElementById('profGoal').value
       };
       saveRootDB();
       renderHome();
       renderProfile();
-      showToast('Perfil e metas atualizados!');
+      showToast('Perfil atualizado!');
+    }
+
+    function saveCustomTargets() {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.customTargets = {
+        waterTarget: Math.max(500, parseFloat(document.getElementById('customWaterTarget').value) || 2500),
+        protTarget: Math.max(10, parseFloat(document.getElementById('customProtTarget').value) || 120),
+        fatTarget: Math.max(10, parseFloat(document.getElementById('customFatTarget').value) || 60),
+        sugarMax: Math.max(5, parseFloat(document.getElementById('customSugarMax').value) || 50)
+      };
+      saveRootDB();
+      renderHome();
+      renderProfile();
+      showToast('Limites personalizados salvos!');
+    }
+
+    function resetCustomTargetsToAuto() {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.customTargets = null;
+      saveRootDB();
+      renderHome();
+      renderProfile();
+      showToast('Metas voltaram ao cálculo automático!');
     }
 
     function switchTab(tabName, btnEl) {
