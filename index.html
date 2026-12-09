@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FitPulse" />
   <title>FitPulse — Saúde, Macros & Calorias</title>
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FitPulse%22%2C%22short_name%22%3A%22FitPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23ff6b5b%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2768%27%20font-size%3D%2755%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3E%F0%9F%92%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FitPulse%22%2C%22short_name%22%3A%22FitPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23ff6b5b%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2768%27%20font-size%3D%2755%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3E%F0%9F%92%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
   <style>
     :root {
       --bg: #0f1115;
@@ -419,7 +419,7 @@
       gap: 8px;
     }
 
-    input, select {
+    input, select, textarea {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -430,7 +430,7 @@
       outline: none;
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: var(--coral);
     }
 
@@ -931,7 +931,6 @@
           </div>
         </div>
 
-        <!-- CALCULADORA DE ATIVIDADE FÍSICA -->
         <div class="card">
           <div class="section-title"><span>🏋️ Calculadora de Atividade Física</span></div>
           <div class="manual-grid" style="margin-bottom: 10px;">
@@ -962,7 +961,6 @@
           <button class="btn-primary" style="width: 100%;" onclick="logCalculatedActivity()">Calcular e Registrar Gasto</button>
         </div>
 
-        <!-- REGISTRO MANUAL DE CALORIAS -->
         <div class="card">
           <div class="section-title"><span>➕ Adicionar Calorias Manualmente</span></div>
           <div style="margin-bottom: 10px;">
@@ -1086,6 +1084,24 @@
           </div>
           <button class="btn-primary" style="width: 100%;" onclick="saveCustomTargets()">Salvar Limites Personalizados</button>
           <div id="targetsSummary" style="font-size: 0.82rem; line-height: 1.65; color: var(--muted); margin-top: 12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>💾 Backup do Histórico</span></div>
+          <p style="font-size: 0.76rem; color: var(--muted); margin-bottom: 10px; line-height: 1.35;">
+            Copie o histórico antes de fazer atualizações ou cole aqui para restaurar seus dados.
+          </p>
+
+          <button class="btn-primary" style="width: 100%; margin-bottom: 10px;" onclick="copyHistoryBackup()">
+            📋 Salvar Histórico (Copiar)
+          </button>
+
+          <label class="field-label">Colar Histórico Salvo</label>
+          <textarea id="backupPasteArea" rows="3" placeholder="Cole aqui o histórico copiado..." style="margin-bottom: 8px; resize: vertical;"></textarea>
+
+          <button class="btn-secondary" onclick="pasteHistoryBackup()">
+            📥 Colar e Restaurar Histórico
+          </button>
         </div>
       </section>
 
@@ -1362,7 +1378,6 @@
         if (customTargets.waterTarget) waterTarget = Math.max(500, Number(customTargets.waterTarget));
         if (customTargets.protTarget) protTarget = Math.max(10, Number(customTargets.protTarget));
         if (customTargets.fatTarget) fatTarget = Math.max(10, Number(customTargets.fatTarget));
-        if (customTargets.sugarMax) waterTarget;
       }
 
       const finalSugarMax = (customTargets && customTargets.sugarMax)
@@ -1770,7 +1785,6 @@
     function estimateActivityKcal(type, intensity, minutes, weightKg) {
       const mins = Math.max(1, Number(minutes) || 0);
       const w = Math.max(35, Number(weightKg) || 75);
-      // Valores MET aproximados para força e cardio
       const metTable = {
         strength: { light: 3.5, moderate: 5.0, intense: 6.5 },
         cardio:   { light: 5.0, moderate: 7.5, intense: 10.0 }
@@ -1880,7 +1894,6 @@
       document.getElementById('kcalOutTotal').textContent = `${Math.round(kTotals.out)} kcal`;
       document.getElementById('kcalBasalTotal').textContent = `${Math.round(basal)} kcal`;
 
-      // Subtrai o consumo basal pelas calorias consumidas (considerando também gasto extra se houver)
       const remainingBasal = basal - kTotals.in;
       const netVsTotalBurn = kTotals.in - (basal + kTotals.out);
 
@@ -1987,7 +2000,6 @@
 
       const prevDaySummary = buildDaySummary(twoDaysAgoKey);
 
-      // Média dos 7 dias anteriores ao dia de ontem (offsets -8 a -2)
       let weekSum = { kcalIn: 0, prot: 0, water: 0, sugar: 0, daysCount: 0 };
       for (let i = 2; i <= 8; i++) {
         const s = buildDaySummary(getDateKeyOffset(-i));
@@ -2211,6 +2223,102 @@
       renderHome();
       renderProfile();
       showToast('Metas voltaram ao cálculo automático!');
+    }
+
+    async function copyHistoryBackup() {
+      try {
+        const payload = JSON.stringify({
+          app: 'FitPulse',
+          exportedAt: new Date().toISOString(),
+          data: rootDB
+        });
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(payload);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = payload;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+        }
+
+        const pasteBox = document.getElementById('backupPasteArea');
+        if (pasteBox) pasteBox.value = payload;
+
+        showToast('Histórico compilado e copiado!');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.');
+      }
+    }
+
+    function pasteHistoryBackup() {
+      const box = document.getElementById('backupPasteArea');
+      const raw = (box ? box.value : '').trim();
+      if (!raw) {
+        showToast('Cole o histórico primeiro!');
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        const incomingRoot = parsed.data && parsed.data.users ? parsed.data : (parsed.users ? parsed : null);
+
+        if (!incomingRoot || !incomingRoot.users) {
+          showToast('Backup inválido!');
+          return;
+        }
+
+        Object.keys(incomingRoot.users).forEach(userKey => {
+          const incomingUser = migrateUserObject(incomingRoot.users[userKey]);
+          if (!rootDB.users[userKey]) {
+            rootDB.users[userKey] = incomingUser;
+          } else {
+            const existingUser = migrateUserObject(rootDB.users[userKey]);
+            existingUser.profile = { ...existingUser.profile, ...incomingUser.profile };
+            if (incomingUser.customTargets) existingUser.customTargets = incomingUser.customTargets;
+
+            Object.keys(incomingUser.days || {}).forEach(dayKey => {
+              const incDay = incomingUser.days[dayKey] || { entries: [], kcalEntries: [] };
+              if (!existingUser.days[dayKey]) {
+                existingUser.days[dayKey] = {
+                  entries: incDay.entries || [],
+                  kcalEntries: incDay.kcalEntries || []
+                };
+              } else {
+                const exDay = existingUser.days[dayKey];
+                const existingIds = new Set((exDay.entries || []).map(x => x.id));
+                (incDay.entries || []).forEach(entry => {
+                  if (!existingIds.has(entry.id)) {
+                    exDay.entries.unshift(entry);
+                  }
+                });
+
+                const existingKcalIds = new Set((exDay.kcalEntries || []).map(x => x.id));
+                (incDay.kcalEntries || []).forEach(kEntry => {
+                  if (!existingKcalIds.has(kEntry.id)) {
+                    exDay.kcalEntries.unshift(kEntry);
+                  }
+                });
+              }
+            });
+          }
+        });
+
+        if (!rootDB.activeUserKey && incomingRoot.activeUserKey && rootDB.users[incomingRoot.activeUserKey]) {
+          rootDB.activeUserKey = incomingRoot.activeUserKey;
+        }
+
+        saveRootDB();
+        renderHome();
+        renderProfile();
+        renderCalories();
+        renderHistory();
+        showToast('Histórico restaurado com sucesso!');
+      } catch (e) {
+        showToast('Erro ao ler o backup colado.');
+      }
     }
 
     function switchTab(tabName, btnEl) {
