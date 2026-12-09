@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hex War</title>
+<meta name="claude:search" content="Jogo de estratégia por turnos estilo War com regras de xadrez em tabuleiro hexagonal, para dois jogadores no mesmo aparelho. Cada jogador molda o terreno com elevações, vales, lagos e mares, monta um exército de soldados, tanques, aviões, navios e submarinos e esconde um coronel. Modos aniquilação e dominação, visual escuro com territórios azul e vermelho brilhantes.">
+<style>
+:root{--bg:#0b1324;--pn:#131e36;--tx:#e9eef8;--mu:#93a3c4;--ac:#f2c14e;--bt:#22304f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1324;--pn:#131e36;--tx:#e9eef8;--mu:#93a3c4;--bt:#22304f}}
+:root[data-theme="dark"]{--bg:#0b1324;--pn:#131e36;--tx:#e9eef8;--mu:#93a3c4;--bt:#22304f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 "Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column}
+#hud{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--pn);border-bottom:2px solid #2a3a60}
+#hud b{margin-right:6px}
+button{background:var(--bt);color:var(--tx);border:1px solid #3a4b75;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+button.on{background:var(--ac);color:#1a1300;border-color:var(--ac)}
+button:focus-visible{outline:2px solid var(--ac)}
+#msg{width:100%;color:var(--mu);font-size:13px;min-height:18px}
+#wrap{flex:1;min-height:0;position:relative}
+svg{touch-action:none;width:100%;height:100%;display:block;background:repeating-linear-gradient(100deg,#7b4b27,#7b4b27 46px,#6f4423 46px,#6f4423 92px)}
+#ov{position:absolute;inset:0;background:#070c18f5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#ov h1{font-size:38px;margin:0;letter-spacing:2px}
+#ov h2{margin:0;font-size:26px}
+#zm{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}#zm button{width:38px;height:38px;font-size:18px;padding:0}
+.c0{color:#5fb0ff}.c1{color:#ff6b70}
+</style></head><body>
+<div id="hud"></div>
+<div id="wrap"><svg id="sv"></svg><div id="zm"><button data-z="1.3" aria-label="Aproximar">+</button><button data-z=".77" aria-label="Afastar">−</button><button data-z="0" aria-label="Centralizar">⊙</button></div><div id="ov"></div></div>
+<script>
+const DR=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],k=(q,r)=>q+','+r,C={},NM=['Azul','Vermelho'],HU=[212,357];
+let SL=[],CS=[];const SK=(i,j)=>SL.find(s=>s.i==i&&s.j==j);
+function slotCells(i,j){const cq=9*i+4*j,cr=-4*i+5*j,o=[];for(let q=-4;q<=4;q++)for(let r=-4;r<=4;r++)if(Math.abs(q+r)<=4)o.push([cq+q,cr+r]);return o}
+function cands(){const own=SL.filter(s=>s.o==G.p),base=own.length?own:SL,m=new Map;base.forEach(s=>DR.forEach(([a,b])=>{const i=s.i+a,j=s.j+b;if(!SK(i,j))m.set(i+','+j,[i,j])}));if(!SL.length)m.set('0,0',[0,0]);return[...m.values()]}
+function build(){SL.forEach((s,g)=>slotCells(s.i,s.j).forEach(([q,r])=>C[k(q,r)]={q,r,o:s.o,g,e:0,w:0,t:0}));CS=Object.values(C).sort((a,b)=>a.r-b.r||a.q-b.q);CS.forEach(c=>c.b=nb(c).some(n=>n.o!=c.o));CS.forEach(c=>c.ar=c.b||nb(c).some(n=>n.b))}
+const nb=c=>DR.map(([a,b])=>C[k(c.q+a,c.r+b)]).filter(Boolean);
+const ds=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q+a.r-b.q-b.r))/2;
+CS.forEach(c=>c.b=nb(c).some(n=>n.o!=c.o));CS.forEach(c=>c.ar=c.b||nb(c).some(n=>n.b));
+// [nome, vida, movimento, alcance, custo, rótulo]
+const T={as:['Assalto',8,2,1,3,'AS'],tl:['Tiro longo',4,2,5,2,'TL'],mq:['Mosqueteiro',3,2,6,2,'MQ'],tq:['Tanque',12,2,5,4,'TQ'],av:['Avião',6,10,0,4,'AV'],nv:['Navio',10,5,7,4,'NV'],sb:['Submarino',6,4,2,3,'SB']},K=Object.keys(T);
+const D={as:[1,4,4,0,0,2,2],tl:[2,2,3,0,0,2,2],mq:[1,1,1,4,6,4,2],tq:[6,4,3,6,0,4,2],av:[4,4,3,6,0,5,0],nv:[4,4,3,4,6,5,6],sb:[0,0,0,0,0,6,3]};
+const sea=t=>t=='nv'||t=='sb',air=t=>t=='av';
+let G={ph:'menu',p:0,col:[0,0],op:new Map},P=[],uid=0,NAV=new Set;
+const $=id=>document.getElementById(id),say=t=>{G.msg=t};
+const at=(c,a)=>P.find(p=>p.q==c.q&&p.r==c.r&&air(p.t)==a),cellOf=p=>C[k(p.q,p.r)];
+const coast=c=>c.w&&nb(c).some(n=>!n.w);
+const vis=p=>p.o==G.p||(G.ph=='play'&&(p.t!='sb'||p.fz>0));
+const mk=(t,o,c)=>({id:++uid,t,o,q:c.q,r:c.r,hp:T[t][1],ac:0,fz:0,un:0});
+function nav(){const s=new Set,seen=new Set;for(const c of CS)if(c.w&&!seen.has(c)){const cp=[c];seen.add(c);for(let i=0;i<cp.length;i++)for(const n of nb(cp[i]))if(n.w&&!seen.has(n)){seen.add(n);cp.push(n)}if(cp.some(x=>x.w==2))cp.forEach(x=>s.add(x))}return s}
+function rng(p){let r=T[p.t][3];const c=cellOf(p);if((p.t=='tl'||p.t=='mq')&&c.e>0)r+=2;if(r>1&&c.e<0)r=Math.max(1,r-2);return r}
+function dmg(a,t){let d=D[a.t][K.indexOf(t.t)];if(a.t=='as'&&t.t=='as')d=Math.ceil(a.hp/2);if(!d)return 0;const c=cellOf(t);
+if(t.t=='nv'&&'as tl tq'.includes(a.t)&&!coast(c))return 0;if(t.t=='sb'&&!'nv sb'.includes(a.t)&&!(t.fz>0))return 0;
+if(ds(a,t)>1&&c.e<0)d--;if(c.t&&'as tl mq'.includes(t.t))d--;return Math.max(1,d)}
+function line(a,b){const n=ds(a,b),o=[];for(let i=1;i<n;i++){const f=i/n,x=a.q+(b.q-a.q)*f+1e-6,z=a.r+(b.r-a.r)*f+1e-6,y=-x-z;let rx=Math.round(x),rz=Math.round(z);const ry=Math.round(y),dx=Math.abs(rx-x),dy=Math.abs(ry-y),dz=Math.abs(rz-z);if(dx>dy&&dx>dz)rx=-ry-rz;else if(dz>dy)rz=-rx-ry;const c=C[k(rx,rz)];if(c)o.push(c)}return o}
+function pass(p,c){if(sea(p.t))return NAV.has(c);if(c.w)return false;return!(p.t=='tq'&&(c.e>=2||c.t))}
+function opts(p){const m=new Map,c0=cellOf(p);if(p.o!=G.p||G.acts<1||p.ac>=2||p.fz>0)return m;
+if(p.t=='mq'&&![c0,...nb(c0)].some(n=>{const x=at(n,false);return x&&x.o==p.o&&x.t=='as'})){say('O mosqueteiro precisa de um grupo de assalto ao lado.');return m}
+if(G.dig){[c0,...nb(c0)].forEach(n=>{if(!n.w&&!n.t)m.set(k(n.q,n.r),{k:'d'})});return m}
+if(air(p.t)){for(const[a,b]of DR){const path=[];let c=c0;for(let i=0;i<10;i++){const n=C[k(c.q+a,c.r+b)];if(!n||n.e>=3||at(n,true))break;path.push(n);c=n}if(path.length)m.set(k(c.q,c.r),{k:'p',path})}return m}
+let fr=[c0];const seen=new Set(fr);for(let s=0;s<T[p.t][2];s++){const nx=[];for(const c of fr)for(const n of nb(c))if(!seen.has(n)&&pass(p,n)&&!at(n,false)){seen.add(n);nx.push(n);m.set(k(n.q,n.r),{k:'m',path:[...(m.get(k(c.q,c.r))||{path:[]}).path,n]})}fr=nx}
+const R=rng(p);for(const t of P)if(t.o!=p.o&&vis(t)&&ds(p,t)<=R&&dmg(p,t)>0&&!(p.t=='nv'&&line(p,t).some(c=>c.e>=3)))m.set(k(t.q,t.r),{k:'a',t});return m}
+function hit(t,d){G.fx.boom.push(spos(t));t.hp-=d;say(`${T[t.t][0]} ${NM[t.o]} levou ${d} de dano.`);if(t.hp<=0){P=P.filter(x=>x!=t);say(`${T[t.t][0]} ${NM[t.o]} foi destruído!`);if(G.col[t.o]==t.id)win(1-t.o,'O coronel inimigo caiu!')}}
+function win(o,why){if(G.ph=='end')return;G.ph='end';G.win=[o,why]}
+function act(key){const o=G.op.get(key),p=G.sel,c=C[key];G.fx={id:p.id,pts:o.path?[spos(p),...o.path.map(x=>cp(x,air(p.t)))]:0,boom:[],shot:o.k=='a'?[spos(p),spos(o.t)]:0,pop:o.k=='d'?key:0};
+if(o.k=='m'){p.q=c.q;p.r=c.r}else if(o.k=='d'){c.t=1;G.dig=0;say('Trincheira cavada.')}
+else if(o.k=='p'){p.q=c.q;p.r=c.r;for(const x of o.path)for(const t of P.slice())if(t.o!=p.o&&!air(t.t)&&t.q==x.q&&t.r==x.r&&vis(t)&&dmg(p,t))hit(t,dmg(p,t));
+for(const m of P.slice()){if(p.hp<=0)break;if(m.o!=p.o&&(m.t=='mq'||m.t=='nv')&&o.path.some(x=>ds(m,x)<=rng(m)))hit(p,3)}}
+else{const t=o.t;hit(t,dmg(p,t));if(p.t=='tq')nb(c).forEach(n=>P.slice().forEach(x=>{if(x.o!=p.o&&!air(x.t)&&x.q==n.q&&x.r==n.r&&vis(x)&&D.tq[K.indexOf(x.t)])hit(x,3)}))}
+p.ac++;G.acts--;G.sel=null;G.op=new Map;[0,1].forEach(o=>{if(!P.some(x=>x.o==o))win(1-o,'Exército inimigo aniquilado!')});draw()}
+function landPath(){const st=CS.filter(c=>c.o==0&&!c.w),seen=new Set(st);for(let i=0;i<st.length;i++)for(const n of nb(st[i]))if(!n.w&&!seen.has(n)){if(n.o==1)return true;seen.add(n);st.push(n)}return false}
+const A={
+mode(v){G.mode=v;G.ph='map';G.p=0;draw()},
+tool(v){G.tool=v;draw()},
+ready(){G.pass=0;draw()},
+terDone(){if(!landPath())return say('Não há caminho por terra entre os territórios. Abra uma passagem.'),draw();
+if(G.p==0){G.p=1}else{NAV=nav();G.ph='arm';G.p=0;G.pts=[30,30];G.tool='as'}G.pass=1;say('');draw()},
+undo(){const l=[...P].reverse().find(x=>x.o==G.p);if(!l)return;P=P.filter(x=>x!=l);G.pts[G.p]+=T[l.t][4];if(G.col[G.p]==l.id)G.col[G.p]=0;draw()},
+armDone(){if(!G.col[G.p])return say('Escolha a peça do coronel antes de continuar.'),draw();
+if(G.p==0)G.p=1;else{G.ph='play';G.p=0;G.acts=3;G.round=1;G.st=[0,0]}G.pass=1;say('');draw()},
+dig(){G.dig=1;G.op=opts(G.sel);draw()},
+unload(){const p=G.sel,n=nb(cellOf(p)).find(n=>!n.w&&!at(n,false));if(!n)return say('Não há terra livre ao lado do submarino.'),draw();
+P.push(mk('as',p.o,n));p.un=1;p.fz=3;p.ac++;G.acts--;G.sel=null;G.op=new Map;say('Tropas desembarcadas. O submarino fica 2 rodadas parado e visível.');draw()},
+end(){if(G.p==1){if(G.mode=='dom')[0,1].forEach(o=>{const inA=P.filter(x=>cellOf(x).ar),mine=inA.filter(x=>x.o==o).length;G.st[o]=inA.length&&mine*2>inA.length?G.st[o]+1:0;if(G.st[o]>=5)win(o,'Dominou a área por 5 rodadas!')});G.round++}
+if(G.ph=='end')return draw();G.p=1-G.p;G.acts=3;P.forEach(x=>{x.ac=0;if(x.o==G.p&&x.fz>0)x.fz--});G.sel=null;G.op=new Map;G.dig=0;G.pass=1;say('');draw()},
+again(){location.reload()}};
+function clickCell(c){const key=k(c.q,c.r),own=c.o==G.p;
+if(G.ph=='ter'){if(!own)return say('Só é possível moldar o seu território.');const t=G.tool;G.fx={boom:[],pop:key};
+if(t=='el'){c.w=0;c.e=c.e<0?0:Math.min(3,c.e+1)}else if(t=='va'){c.w=0;c.e=-1}else if(t=='er'){c.w=0;c.e=0}
+else{const n=t=='la'?2:4,set=[c,...nb(c).filter(x=>x.o==G.p&&!x.w)].slice(0,n);set.forEach(x=>{x.w=t=='la'?1:2;x.e=0})}return}
+if(G.ph=='arm'){if(!own)return say('Posicione no seu território.');const t=G.tool;
+if(t=='col'){const x=at(c,false)||at(c,true);if(!x||x.o!=G.p)return;if(x.t=='sb')return say('O coronel não pode ficar no submarino.');G.col[G.p]=x.id;return say(`Coronel escondido em: ${T[x.t][0]}.`)}
+if(T[t][4]>G.pts[G.p])return say('Pontos insuficientes.');
+const ok=air(t)?!c.w&&!at(c,true):sea(t)?NAV.has(c)&&!at(c,false):!c.w&&!at(c,false)&&!(t=='tq'&&c.e>=2);
+if(!ok)return say('Essa peça não pode ficar nessa casa.');P.push(mk(t,G.p,c));G.pts[G.p]-=T[t][4];return}
+if(G.ph=='play'){if(G.sel&&G.op.has(key))return act(key);G.dig=0;const g=at(c,false),a=at(c,true);let s=null;
+if(G.sel&&G.sel==g&&a&&a.o==G.p)s=a;else if(g&&g.o==G.p)s=g;else if(a&&a.o==G.p)s=a;G.sel=s;G.op=s?opts(s):new Map}}
+// desenho
+const S=10,px=c=>[S*1.732*(c.q+c.r/2),S*1.5*c.r],CO=[...Array(6)].map((_,i)=>{const a=Math.PI/180*(30+60*i);return[S*Math.cos(a),S*Math.sin(a)]});
+let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;CS.forEach(c=>{const[x,y]=px(c);mnx=Math.min(mnx,x);mny=Math.min(mny,y);mxx=Math.max(mxx,x);mxy=Math.max(mxy,y)});
+let edges=['',''],inner='';CS.forEach(c=>{const[x,y]=px(c);DR.forEach(([a,b],i)=>{const n=C[k(c.q+a,c.r+b)],p1=CO[5-i],p2=CO[(6-i)%6],seg=`M${x+p1[0]},${y+p1[1]}L${x+p2[0]},${y+p2[1]}`;if(!n||n.o!=c.o)edges[c.o]+=seg;else if(n.g!=c.g)inner+=seg})});
+const sv=$('sv');sv.setAttribute('viewBox',`${mnx-14} ${mny-14} ${mxx-mnx+28} ${mxy-mny+28}`);
+sv.onclick=e=>{if(G.supp){G.supp=0;return}if(G.pass||G.ph=='end')return;G.fx=null;const s=e.target.closest('[data-s]');if(s&&G.ph=='map'){const[i,j]=s.dataset.s.split(',').map(Number);SL.push({i,j,o:G.p});if(SL.length==8){build();G.ph='ter';G.p=0;G.tool='el';G.pass=1}else G.p=1-G.p;return draw()}const el=e.target.closest('[data-k]');if(!el)return;say('');clickCell(C[el.dataset.k]);draw()};
+function fill(c){const sh=G.ph!='ter'||c.o==G.p;if(sh&&c.w==2)return'#174a86';if(sh&&c.w==1)return'#3aa2e0';const e=sh?c.e:0;return`hsl(${HU[c.o]},${c.o?55:62}%,${40+e*8}%)`}
+const GL=['','▴','▲','⛰'];
+const IC=CO.map(([x,y])=>[x,y*.5]),ip=c=>[S*1.732*(c.q+c.r/2),S*.75*c.r],sh=c=>G.ph!='ter'||c.o==G.p,ht=c=>!sh(c)?8:c.w==2?0:c.w==1?3:8+c.e*6,
+cp=(c,a)=>{const[x,y]=ip(c);return[x,y-ht(c)-(a?20:0)]},spos=p=>cp(cellOf(p),air(p.t)),poly=(x,y,ix)=>ix.map(i=>(x+IC[i][0])+','+(y+IC[i][1])).join(' ');
+function fl(c,d){if(sh(c)&&c.w)return`hsl(${c.w==2?214:198},70%,${(c.w==2?32:50)-d}%)`;const e=sh(c)?c.e:0;return`hsl(${HU[c.o]},${c.o?55:62}%,${40+e*7-d}%)`}
+function art(c,x,y){if(!sh(c))return'';const e=c.e;if(c.w)return`<path d="M${x-5} ${y}q2.5-2 5 0t5 0" stroke="#fff9" fill="none" stroke-width=".7"/>`;let s='';
+if(e==1)s=`<ellipse cx="${x}" cy="${y}" rx="5" ry="2.2" fill="#5f8f3e"/>`;
+if(e>=2){const m=e==3?1.6:1;s=`<path d="M${x-6*m} ${y+1}L${x-1} ${y-8*m}L${x+5*m} ${y+1}Z" fill="#6e655a"/><path d="M${x-1-2.2*m} ${y-4*m}L${x-1} ${y-8*m}L${x-1+2.6*m} ${y-4*m}Z" fill="#f4f6fa"/>`}
+if(e<0)s=`<ellipse cx="${x}" cy="${y}" rx="5.5" ry="2.4" fill="#0005"/>`;if(c.t)s+=`<path d="M${x-5} ${y+1}h10" stroke="#5a3b1c" stroke-width="2"/>`;return s}
+const IK={as:'<path d="M-7 2a7 6 0 0 1 14 0h2v2.5h-18v-2.5z"/>',tl:'<g fill="none" stroke="#fff" stroke-width="1.6"><circle r="4.5"/><path d="M0-8v4M0 4v4M-8 0h4M4 0h4"/></g>',mq:'<path d="M-7 6l11-12 1.6 1.4-11 12z"/><path d="M4.5-6l3-3" stroke="#fff"/>',tq:'<rect x="-8" y="0" width="16" height="5" rx="2.5"/><rect x="-4.5" y="-4" width="9" height="4.5" rx="1"/><rect x="4" y="-3" width="6" height="1.6"/>',av:'<path d="M0-8l1.6 5 6.4 3v1.6l-6.4-1.4-.6 4.6 2.6 2v1.2l-3.6-1-3.6 1v-1.2l2.6-2-.6-4.6-6.4 1.4v-1.6l6.4-3z"/>',nv:'<path d="M-9 1h18l-3.5 5h-11z"/><rect x="-4" y="-5" width="6" height="6"/><rect x="2" y="-3" width="5" height="1.6"/>',sb:'<ellipse cy="2" rx="9" ry="3.2"/><rect x="-2" y="-3.5" width="4.5" height="4.5" rx="1"/>'};
+const AN=(a,v)=>`<animate${a=='t'?'Transform attributeName="transform" type="translate"':` attributeName="${a}"`} ${v} begin="indefinite" fill="freeze"/>`;
+function MD(p,x,y){const[c,d,l]=p.o?['#c23a3f','#7a1d22','#ec7b7f']:['#2c77d6','#163c75','#72adf2'],t=p.t;
+const box=(X,Y,w,dp,hh)=>`<path d="M${X-w} ${Y}l${w} ${dp}l${w} ${-dp}v${-hh}l${-w} ${-dp}l${-w} ${dp}z" fill="${d}"/><path d="M${X} ${Y+dp}l${w} ${-dp}v${-hh}l${-w} ${dp}z" fill="${c}"/><path d="M${X-w} ${Y-hh}l${w} ${dp}l${w} ${-dp}l${-w} ${-dp}z" fill="${l}"/>`;
+const man=(X,Y,g)=>`<path d="M${X-1.4} ${Y}v-4.5h2.8v4.5z" fill="${d}"/><path d="M${X-1.8} ${Y-4}h3.6v-4h-3.6z" fill="${c}"/><circle cx="${X}" cy="${Y-9.4}" r="1.6" fill="#e8c39e"/><path d="M${X-1.9} ${Y-9.8}a1.9 1.7 0 0 1 3.8 0z" fill="#3b4a2a"/>${g?`<path d="M${X+1} ${Y-5}l${g} ${-g*.6}" stroke="#2a2a2a" stroke-width=".9"/>`:''}`;
+if(t=='as')return man(x-3,y-1,3)+man(x+3,y-1,3)+man(x-3,y+2.5,3)+man(x+3,y+2.5,3);
+if(t=='tl')return man(x,y+1,8);
+if(t=='mq')return man(x-2,y+1,0)+`<path d="M${x} ${y-3}l5-9" stroke="#6b4a2b" stroke-width="1.6"/>`;
+if(t=='tq')return box(x,y,8,4,4)+box(x,y-4,4.5,2.2,3)+`<path d="M${x+2} ${y-6}l8-3" stroke="${d}" stroke-width="1.8"/>`;
+if(t=='nv')return`<path d="M${x-11} ${y-2}l4 5h14l4-5z" fill="${d}"/><path d="M${x-11} ${y-2}h22" stroke="${l}"/>`+box(x-1,y-3,4,2,5)+`<path d="M${x+3} ${y-7}l5-2" stroke="#333" stroke-width="1.2"/>`;
+if(t=='sb')return`<ellipse cx="${x}" cy="${y}" rx="10" ry="2.6" fill="${d}" opacity="${p.o==G.p||p.fz>0?1:.6}"/><path d="M${x-2} ${y-1}v-5h4v5z" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="11" ry="3" fill="#ffffff22"/>`;
+return`<path d="M${x-12} ${y+1}l12-4 12 4-12 2z" fill="${l}"/><path d="M${x-1.5} ${y-8}h3l-1.5 14z" fill="${d}"/><path d="M${x-3} ${y-1}l3-6 3 6-3 4z" fill="${c}"/><path d="M${x-5} ${y-7}h10l-5 2z" fill="${l}"/>`}
+let BASE=[0,0,100,100];const cam={z:1,dx:0,dy:0},PT=new Map;let pan=null,paint=null;
+function vb(){const[bx,by,bw,bh]=BASE,w=bw/cam.z,h=bh/cam.z;sv.setAttribute('viewBox',`${bx+(bw-w)/2+cam.dx} ${by+(bh-h)/2+cam.dy} ${w} ${h}`)}
+const spt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse()),cz=z=>Math.min(4,Math.max(.5,z));
+function zoomAt(f,e){const a=spt(e);cam.z=cz(cam.z*f);vb();const b=spt(e);cam.dx+=a.x-b.x;cam.dy+=a.y-b.y;vb()}
+function paintAt(el){const key=el.closest&&el.closest('[data-k]')?.dataset.k;if(!key||paint.has(key))return;paint.add(key);say('');G.fx=null;clickCell(C[key]);draw()}
+sv.addEventListener('pointerdown',e=>{G.supp=0;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});pan=null;paint=null;if(PT.size>1)return;
+if(G.ph=='ter'&&!G.pass&&e.button==0&&e.target.closest('[data-k]')){paint=new Set;paintAt(e.target)}else pan={m:0}});
+addEventListener('pointermove',e=>{const o=PT.get(e.pointerId);if(!o)return;
+if(PT.size==2){paint=null;pan=null;const[a,b]=[...PT.values()],od=Math.hypot(a.x-b.x,a.y-b.y),om={clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2};o.x=e.clientX;o.y=e.clientY;
+const nd=Math.hypot(a.x-b.x,a.y-b.y),nm={clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2},p0=spt(om);cam.z=cz(cam.z*nd/(od||1));vb();const p1=spt(nm);cam.dx+=p0.x-p1.x;cam.dy+=p0.y-p1.y;vb();G.supp=1;return}
+if(paint){const el=document.elementFromPoint(e.clientX,e.clientY);if(el)paintAt(el);o.x=e.clientX;o.y=e.clientY;return}
+if(pan){pan.m+=Math.abs(e.clientX-o.x)+Math.abs(e.clientY-o.y);if(pan.m>6){const s=sv.getScreenCTM().a;cam.dx-=(e.clientX-o.x)/s;cam.dy-=(e.clientY-o.y)/s;vb();G.supp=1}}
+o.x=e.clientX;o.y=e.clientY});
+const up=e=>{PT.delete(e.pointerId);if(paint){G.supp=1;paint=null}pan=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+sv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e)},{passive:false});sv.addEventListener('contextmenu',e=>e.preventDefault());
+$('zm').onclick=e=>{const z=e.target.dataset.z;if(z==null)return;if(+z){const r=sv.getBoundingClientRect();zoomAt(+z,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})}else{cam.z=1;cam.dx=cam.dy=0;vb()}};
+const isW=n=>n&&sh(n)&&n.w;
+function CH(c){return[0,1,2,3,4,5].map(j=>{if(isW(c))return ht(c);const ns=[c,C[k(c.q+DR[5-j][0],c.r+DR[5-j][1])],C[k(c.q+DR[(6-j)%6][0],c.r+DR[(6-j)%6][1])]].filter(Boolean),w=ns.filter(isW);return w.length?Math.min(...w.map(ht)):ns.reduce((s,n)=>s+ht(n),0)/ns.length})}
+function CELL(c,x,y,key){const ch=CH(c),hc=ht(c),W=isW(c);c.ch=ch;const P=ch.map((hh,j)=>[x+IC[j][0],y+IC[j][1]-hh]);c.cp=P.join(' ');
+let s=`<g data-k="${key}">${G.fx.pop==key?AN('t','from="0 -10" to="0 0" dur=".35s"'):''}`;
+DR.forEach(([a,b],i)=>{if(C[k(c.q+a,c.r+b)])return;const j1=5-i,j2=(6-i)%6;s+=`<polygon points="${P[j1]} ${P[j2][0]},${y+IC[j2][1]+7} ${P[j1][0]},${y+IC[j1][1]+7} ${P[j2]}" fill="#4a2f18"/>`});
+if(W){const cs=nb(c).some(n=>!isW(n));s+=`<polygon points="${c.cp}" fill="hsl(${c.w==2?210:194},${c.w==2?62:58}%,${(c.w==2?34:48)+(cs?9:0)}%)" stroke="#ffffff22" stroke-width=".3"/><path d="M${x-5} ${y-hc}q2.5-2 5 0t5 0" stroke="#fff8" fill="none" stroke-width=".7"/>`}
+else{for(let i=0;i<6;i++){const j1=5-i,j2=(6-i)%6,hm=(ch[j1]+ch[j2])/2,mh=(hc+ch[j1]+ch[j2])/3,a=-i*Math.PI/3,dl=(hc-hm)*(-.6*Math.cos(a)-.8*Math.sin(a))*3.2,
+g=Math.min(1,Math.max(0,(mh-10)/12)),sn=Math.min(1,Math.max(0,(mh-23)/4)),v=mh<8?(8-mh)/8:0,f=`hsl(${100-g*55},${52-g*38-sn*10}%,${40-v*10+g*12+sn*38+dl}%)`;
+s+=`<polygon points="${x},${y-hc} ${P[j1]} ${P[j2]}" fill="${f}" stroke="${f}" stroke-width=".4"/>`}
+if(sh(c)){const hs=(c.q*7+c.r*13)&7;if(c.e<2&&hs<3){const tx=x+(hs-1)*3.5,ty=y-hc+(hs%2?2:-1);s+=`<rect x="${tx-.6}" y="${ty-2}" width="1.2" height="2.6" fill="#5a3b1c"/><circle cx="${tx}" cy="${ty-3.4}" r="2.7" fill="hsl(115,48%,26%)"/><circle cx="${tx-.8}" cy="${ty-4.2}" r="1.6" fill="hsl(112,50%,35%)"/>`}
+if(c.e>=2)s+=`<ellipse cx="${x+2.5}" cy="${y-hc+1}" rx="2.4" ry="1.4" fill="#8d887c"/><ellipse cx="${x-3}" cy="${y-hc-1}" rx="1.6" ry="1" fill="#a39e92"/>`;
+if(c.t)s+=`<path d="M${x-5} ${y-hc+1}h10" stroke="#5a3b1c" stroke-width="2"/>`}}
+if(G.mode=='dom'&&c.ar&&G.ph!='ter')s+=`<polygon points="${c.cp}" fill="none" stroke="#f2c14e" stroke-width=".6"/>`;return s+'</g>'}
+function draw(){if(!G.fx)G.fx={boom:[]};let h=`<defs><polygon id="hx" points="${poly(0,0,[0,1,2,3,4,5])}"/><filter id="gw"><feGaussianBlur stdDeviation="1.5"/></filter>${K.map(t=>`<symbol id="i${t}" viewBox="-10 -10 20 20" fill="#fff">${IK[t]}</symbol>`).join('')}</defs>`;const X=[0],Y=[0],pt=(x,y)=>{X.push(x);Y.push(y)};
+if(G.ph=='map'){[...SL.map(s=>[s.i,s.j,s.o]),...cands().map(([i,j])=>[i,j,-1])].forEach(([i,j,o])=>slotCells(i,j).forEach(([q,r])=>{const[x,y]=ip({q,r});pt(x,y);h+=`<use href="#hx" x="${x}" y="${y}" fill="${o<0?'#ffffff12':`hsl(${HU[o]},60%,42%)`}" stroke="${o<0?'#ffffff40':'#08101f'}" stroke-width=".6" ${o<0?`data-s="${i},${j}"`:''}/>`}))}
+else if(CS.length){const ed=['',''];CS.forEach(c=>{const[x,y]=ip(c),yt=y-ht(c),key=k(c.q,c.r);pt(x,y);pt(x,yt);
+h+=CELL(c,x,y,key);
+DR.forEach(([a,b],i)=>{const n=C[k(c.q+a,c.r+b)],p1=IC[5-i],p2=IC[(6-i)%6];if(!n||n.o!=c.o)ed[c.o]+=`M${x+p1[0]},${y+p1[1]-c.ch[5-i]}L${x+p2[0]},${y+p2[1]-c.ch[(6-i)%6]}`})});
+['#7cc4ff','#ff8a8e'].forEach((col,o)=>h+=`<path d="${ed[o]}" stroke="${col}" stroke-width="2.4" fill="none" filter="url(#gw)" pointer-events="none"/><path d="${ed[o]}" stroke="${col}" stroke-width="1" fill="none" pointer-events="none"/>`);
+G.op.forEach((o,key)=>{const c=C[key],[x,y]=ip(c);h+=`<polygon points="${c.cp}" fill="${{m:'#ffffffd0',a:'#a24dffd8',d:'#f2c14e90',p:'#ffffffd0'}[o.k]}" pointer-events="none"/>`});
+P.filter(p=>G.ph=='play'?vis(p):p.o==G.p).sort((a,b)=>a.r-b.r||air(a.t)-air(b.t)).forEach(p=>{const[x,y]=spos(p),a=air(p.t),r=7,m=G.fx.id==p.id&&G.fx.pts;
+h+=`<g pointer-events="none">${m?AN('t',`values="${m.map(([u,v])=>(u-x)+' '+(v-y)).join(';')}" dur="${m.length*.14}s"`):''}<ellipse cx="${x}" cy="${y+(a?22:3)}" rx="${a?6:9}" ry="2.5" fill="#0006"/>${MD(p,x,y)}<ellipse rx="0" ry="2.5" fill="#0006"/><ellipse cx="${x}" cy="${y+(a?22:3)}" rx="${G.sel==p?11:0}" ry="4" fill="none" stroke="${G.sel==p?'#f2c14e':'#fff'}" stroke-width="${G.sel==p?1.8:.8}" ${p.fz>0?'stroke-dasharray="2 1"':''}/><use href="#none" x="${x-r*.75}" y="${y-2-r*.75}" width="${r*1.5}" height="${r*1.5}"/><rect x="${x-6}" y="${y+r-1}" width="12" height="1.6" fill="#0008"/><rect x="${x-6}" y="${y+r-1}" width="${12*p.hp/T[p.t][1]}" height="1.6" fill="#6f6"/>${p.o==G.p&&G.col[p.o]==p.id?`<text x="${x+r-1}" y="${y-r}" font-size="6" fill="#f2c14e">★</text>`:''}</g>`});
+const s=G.fx.shot;if(s)h+=`<circle r="1.8" fill="#ffe27a" cx="${s[0][0]}" cy="${s[0][1]}">${AN('cx',`from="${s[0][0]}" to="${s[1][0]}" dur=".3s"`)}${AN('cy',`from="${s[0][1]}" to="${s[1][1]}" dur=".3s"`)}${AN('opacity','values="1;1;0" dur=".4s"')}</circle>`;
+G.fx.boom.forEach(([x,y])=>h+=`<circle cx="${x}" cy="${y}" r="0" fill="#ff7a2a" opacity=".85">${AN('r','values="0;0;10;0" keyTimes="0;.4;.75;1" dur=".8s"')}</circle>`)}
+const mx=Math.min(...X),my=Math.min(...Y);BASE=[mx-24,my-30,Math.max(...X)-mx+48,Math.max(...Y)-my+54];vb();
+sv.innerHTML=h;sv.querySelectorAll('animate,animateTransform').forEach(a=>a.beginElement());hud();overlay()}
+function draw0(){let h=`<defs><polygon id="hx" points="${CO.map(p=>p.join(',')).join(' ')}"/><filter id="gw"><feGaussianBlur stdDeviation="1.6"/></filter></defs>`;
+CS.forEach(c=>{const[x,y]=px(c),sh=G.ph!='ter'||c.o==G.p;h+=`<use href="#hx" x="${x}" y="${y}" fill="${fill(c)}" stroke="${G.mode=='dom'&&c.ar&&G.ph!='ter'?'#f2c14e88':'#08101f'}" stroke-width=".6" data-k="${k(c.q,c.r)}"/>`;
+const g=sh&&!c.w?(c.e<0?'▾':GL[c.e])+(c.t?'≡':''):'';if(g)h+=`<text x="${x}" y="${y+2.5}" font-size="7" text-anchor="middle" fill="#ffffffb5" pointer-events="none">${g}</text>`});
+h+=`<path d="${inner}" stroke="#ffffff30" stroke-width=".8" fill="none" pointer-events="none"/>`;
+['#7cc4ff','#ff8a8e'].forEach((col,o)=>h+=`<path d="${edges[o]}" stroke="${col}" stroke-width="3" fill="none" filter="url(#gw)" pointer-events="none"/><path d="${edges[o]}" stroke="${col}" stroke-width="1.2" fill="none" pointer-events="none"/>`);
+G.op.forEach((o,key)=>{const[x,y]=px(C[key]);h+=`<use href="#hx" x="${x}" y="${y}" fill="${{m:'#7dffa255',a:'#ff304f70',d:'#f2c14e66',p:'#ffffff55'}[o.k]}" pointer-events="none"/>`});
+if(G.sel&&G.op.size&&air(G.sel.t))G.op.forEach(o=>o.path.forEach(c=>{const[x,y]=px(c);h+=`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff8" pointer-events="none"/>`}));
+P.forEach(p=>{if(!(G.ph=='play'?vis(p):p.o==G.p))return;let[x,y]=px(cellOf(p));const a=air(p.t),r=a?5.5:7;if(a){x+=4;y-=4}
+h+=`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="${p.o?'#b8262d':'#1f6fd0'}" stroke="${G.sel==p?'#f2c14e':'#fff'}" stroke-width="${G.sel==p?1.8:.8}" ${p.fz>0?'stroke-dasharray="2 1"':''}/><text x="${x}" y="${y+2}" font-size="${a?4.5:5.5}" font-weight="700" text-anchor="middle" fill="#fff">${T[p.t][5]}</text>
+<rect x="${x-6}" y="${y+r+.8}" width="12" height="1.6" fill="#0008"/><rect x="${x-6}" y="${y+r+.8}" width="${12*p.hp/T[p.t][1]}" height="1.6" fill="#6f6"/>${p.o==G.p&&G.col[p.o]==p.id?`<text x="${x+r-1}" y="${y-r+3}" font-size="6" fill="#f2c14e">★</text>`:''}</g>`});
+sv.innerHTML=h;hud();overlay()}
+const B=(a,t,v='',on)=>`<button data-a="${a}" data-v="${v}" class="${on?'on':''}">${t}</button>`,who=()=>`<b class="c${G.p}">Jogador ${NM[G.p]}</b>`;
+function hud(){let h=G.ph=='map'?who()+`Escolha onde encaixar seu território (${SL.filter(s=>s.o==G.p).length+1} de 4). Os seus precisam ficar colados entre si.`:'';
+if(G.ph=='ter')h=who()+'Terreno: '+[['el','Elevação +1'],['va','Vale'],['la','Lago (2)'],['ma','Mar (4)'],['er','Limpar']].map(([v,t])=>B('tool',t,v,G.tool==v)).join('')+B('terDone','Pronto');
+if(G.ph=='arm')h=who()+`Pontos: ${G.pts[G.p]} `+K.map(t=>B('tool',`${T[t][0]} (${T[t][4]})`,t,G.tool==t)).join('')+B('tool','★ Coronel','col',G.tool=='col')+B('undo','Desfazer')+B('armDone','Pronto');
+if(G.ph=='play'){const s=G.sel;h=who()+`Lances: ${G.acts} · Rodada ${G.round}`+(G.mode=='dom'?` · Domínio ${G.st[0]}/5 × ${G.st[1]}/5 `:' ');
+if(s)h+=`<span>${T[s.t][0]} · vida ${s.hp}/${T[s.t][1]} · alcance ${rng(s)}</span>`+(s.t=='as'&&s.ac<2&&G.acts?B('dig','Cavar trincheira'):'')+(s.t=='sb'&&!s.un&&coast(cellOf(s))&&s.ac<2&&G.acts&&!s.fz?B('unload','Desembarcar tropas'):'');
+h+=B('end','Encerrar turno','',!G.acts)}
+$('hud').innerHTML=h+`<div id="msg">${G.msg||''}</div>`}
+$('hud').onclick=e=>{G.fx=null;const b=e.target.closest('button');if(b)A[b.dataset.a](b.dataset.v)};
+$('ov').onclick=e=>{const b=e.target.closest('button');if(b)A[b.dataset.a](b.dataset.v)};
+function overlay(){const o=$('ov');let h='';
+if(G.ph=='menu')h=`<h1>HEX WAR</h1><p>Molde o terreno, monte seu exército e esconda o coronel.</p>`+B('mode','Aniquilação: derrube o coronel','ani')+B('mode','Dominação: segure a fronteira por 5 rodadas','dom');
+else if(G.ph=='end')h=`<h2 class="c${G.win[0]}">Jogador ${NM[G.win[0]]} venceu!</h2><p>${G.win[1]}</p>`+B('again','Nova partida');
+else if(G.pass)h=`<h2 class="c${G.p}">Vez do Jogador ${NM[G.p]}</h2><p>Passe o aparelho. O outro jogador não deve olhar.</p><p style="color:var(--mu)">${{ter:'Fase: moldar o terreno',arm:'Fase: montar o exército (30 pontos) e esconder o coronel',play:'Fase: batalha, 3 lances por turno'}[G.ph]}</p>`+B('ready','Estou pronto');
+o.innerHTML=h;o.style.display=h?'flex':'none'}
+draw();
+</script></body></html>
